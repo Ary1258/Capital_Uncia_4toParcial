@@ -44,6 +44,7 @@ RUN apk add --no-cache \
         opcache \
         bcmath \
         intl \
+    && mkdir -p /etc/nginx/templates \
     && rm -rf /var/cache/apk/* /tmp/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
