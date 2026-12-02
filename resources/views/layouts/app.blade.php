@@ -18,15 +18,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="Capital Uncia: sistema de venta de pasajes de buses. Gestión de empresas, flota, viajes, pasajeros y boletos.">
+    <meta name="theme-color" content="#020617">
     <title>@yield('title', 'Capital Uncia')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen text-slate-800 antialiased">
+    <a href="#contenido"
+       class="sr-only rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
+        Saltar al contenido principal
+    </a>
+
     <div class="min-h-screen lg:pl-72">
         {{-- Sidebar de escritorio --}}
-        <aside class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col bg-slate-950 text-slate-300 lg:flex">
+        <aside aria-label="Menú lateral" class="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col bg-slate-950 text-slate-300 lg:flex">
             <div class="flex items-center gap-3 px-6 pb-6 pt-7">
-                <span class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-sm font-black text-white shadow-lg shadow-indigo-500/30">
+                <span aria-hidden="true" class="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-500 text-sm font-black text-white shadow-lg shadow-indigo-500/30">
                     CU
                 </span>
                 <div>
@@ -35,17 +42,18 @@
                 </div>
             </div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto px-4 pb-6">
+            <nav aria-label="Navegación principal" class="flex-1 space-y-1 overflow-y-auto px-4 pb-6">
                 <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Menú principal</p>
 
                 @foreach ($links as $link)
                     @php($isActive = request()->routeIs($link['active']))
                     <a href="{{ $link['url'] }}"
+                       @if ($isActive) aria-current="page" @endif
                        class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition
                               {{ $isActive
                                   ? 'bg-gradient-to-r from-indigo-500/20 to-sky-500/10 text-white ring-1 ring-inset ring-indigo-400/30'
                                   : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
-                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg transition
+                        <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg transition
                                      {{ $isActive ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/30' : 'bg-white/5 text-slate-400 group-hover:text-white' }}">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $link['icon'] }}" />
@@ -58,7 +66,7 @@
 
             <div class="m-4 rounded-2xl border border-white/10 bg-white/5 p-4">
                 <div class="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                    <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
+                    <span aria-hidden="true" class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span>
                     Sistema operativo
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-slate-400">
@@ -74,16 +82,17 @@
         <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur lg:hidden">
             <div class="flex items-center justify-between px-4 py-3">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-xs font-black text-white">CU</span>
+                    <span aria-hidden="true" class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 text-xs font-black text-white">CU</span>
                     <span class="text-sm font-extrabold tracking-tight text-slate-900">Capital Uncia</span>
                 </a>
                 <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">En línea</span>
             </div>
 
-            <nav class="flex gap-1 overflow-x-auto px-3 pb-2">
+            <nav aria-label="Navegación principal móvil" class="flex gap-1 overflow-x-auto px-3 pb-2">
                 @foreach ($mobileLinks as $link)
                     @php($isActive = request()->routeIs($link['active']))
                     <a href="{{ $link['url'] }}"
+                       @if ($isActive) aria-current="page" @endif
                        class="whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition
                               {{ $isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $link['label'] }}
@@ -92,12 +101,18 @@
             </nav>
         </header>
 
-        <main class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+        <main id="contenido" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
             <div class="page-enter">
-                <nav class="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400" aria-label="Ruta de navegación">
-                    <a href="{{ route('dashboard') }}" class="transition hover:text-indigo-600">Inicio</a>
-                    <span class="text-slate-300">/</span>
-                    <span class="text-slate-500">@yield('heading', 'Panel')</span>
+                <nav aria-label="Ruta de navegación">
+                    <ol class="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                        <li>
+                            <a href="{{ route('dashboard') }}" class="transition hover:text-indigo-600">Inicio</a>
+                        </li>
+                        <li aria-hidden="true" class="text-slate-300">/</li>
+                        <li>
+                            <span class="text-slate-500" aria-current="page">@yield('heading', 'Panel')</span>
+                        </li>
+                    </ol>
                 </nav>
 
                 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -113,8 +128,8 @@
                 </div>
 
                 @if (session('success'))
-                    <div class="mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-sm">
-                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <div role="status" class="mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-sm">
+                        <svg aria-hidden="true" class="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
                         {{ session('success') }}
@@ -122,8 +137,8 @@
                 @endif
 
                 @if (session('error'))
-                    <div class="mb-4 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 shadow-sm">
-                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <div role="alert" class="mb-4 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 shadow-sm">
+                        <svg aria-hidden="true" class="mt-0.5 h-5 w-5 shrink-0 text-rose-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                         </svg>
                         {{ session('error') }}
@@ -134,9 +149,9 @@
 
                 @yield('content')
 
-                <footer class="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-5 text-xs text-slate-400">
-                    <span>Capital Uncia · Sistema de venta de pasajes</span>
-                    <span>Laravel {{ Illuminate\Foundation\Application::VERSION }} · PHP {{ PHP_VERSION }}</span>
+                <footer class="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-5 text-xs text-slate-500">
+                    <p>Capital Uncia · Sistema de venta de pasajes</p>
+                    <p>Laravel {{ Illuminate\Foundation\Application::VERSION }} · PHP {{ PHP_VERSION }}</p>
                 </footer>
             </div>
         </main>

@@ -13,7 +13,9 @@
         <div class="relative flex flex-wrap items-end justify-between gap-6">
             <div class="max-w-xl">
                 <p class="text-xs font-bold uppercase tracking-[0.2em] text-indigo-300">
-                    {{ \Carbon\Carbon::now()->locale('es')->translatedFormat('l, d \d\e F \d\e Y') }}
+                    <time datetime="{{ \Carbon\Carbon::now()->toDateString() }}">
+                        {{ \Carbon\Carbon::now()->locale('es')->translatedFormat('l, d \d\e F \d\e Y') }}
+                    </time>
                 </p>
                 <h2 class="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
                     Todo el transporte, en un solo panel.
@@ -71,7 +73,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $tones[$stat['tone']][1] }}" />
                         </svg>
                     </span>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300 transition group-hover:text-slate-400">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 transition group-hover:text-slate-700">
                         {{ $stat['hint'] }}
                     </span>
                 </div>
@@ -82,7 +84,7 @@
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <div class="rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-2">
+        <div class="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-2">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="font-bold text-slate-900">Próximos viajes</h2>
@@ -98,12 +100,13 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-sm">
+            <caption class="sr-only">Próximos viajes programados</caption>
                     <thead class="bg-slate-50/70 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
-                            <th class="px-5 py-3">Ruta</th>
-                            <th class="px-5 py-3">Salida</th>
-                            <th class="px-5 py-3">Bus</th>
-                            <th class="px-5 py-3">Estado</th>
+                            <th scope="col" class="px-5 py-3">Ruta</th>
+                            <th scope="col" class="px-5 py-3">Salida</th>
+                            <th scope="col" class="px-5 py-3">Bus</th>
+                            <th scope="col" class="px-5 py-3">Estado</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
@@ -119,17 +122,17 @@
                             <tr class="transition hover:bg-slate-50/80">
                                 <td class="px-5 py-3.5">
                                     <span class="font-bold text-slate-800">{{ $viaje->origen }}</span>
-                                    <span class="mx-1 text-slate-300">→</span>
+                                    <span class="mx-1 text-slate-500">→</span>
                                     <span class="font-bold text-slate-800">{{ $viaje->destino }}</span>
                                 </td>
                                 <td class="px-5 py-3.5 text-slate-600">
-                                    {{ \Carbon\Carbon::parse($viaje->fecha_partida)->format('d/m/Y') }}
-                                    <span class="text-xs text-slate-400">· {{ substr($viaje->hora_salida, 0, 5) }}</span>
+                                    <time datetime="{{ $viaje->fecha_partida }}">{{ \Carbon\Carbon::parse($viaje->fecha_partida)->format('d/m/Y') }}</time>
+                                    <time datetime="{{ $viaje->hora_salida }}" class="text-xs text-slate-500">· {{ substr($viaje->hora_salida, 0, 5) }} h</time>
                                 </td>
                                 <td class="px-5 py-3.5">
                                     <span class="font-mono text-xs font-semibold text-slate-700">{{ $viaje->placa }}</span>
                                     @if ($viaje->bus?->empresa)
-                                        <span class="block text-xs text-slate-400">{{ $viaje->bus->empresa->nombre_empresa }}</span>
+                                        <span class="block text-xs text-slate-500">{{ $viaje->bus->empresa->nombre_empresa }}</span>
                                     @endif
                                 </td>
                                 <td class="px-5 py-3.5">
@@ -174,9 +177,9 @@
                         </span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold text-slate-800">{{ $accion['label'] }}</span>
-                            <span class="block text-xs text-slate-400">{{ $accion['hint'] }}</span>
+                            <span class="block text-xs text-slate-500">{{ $accion['hint'] }}</span>
                         </span>
-                        <svg class="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <svg class="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                         </svg>
                     </a>
@@ -186,7 +189,7 @@
     </div>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-3">
-        <div class="rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-2">
+        <div class="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:col-span-2">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <div>
                     <h2 class="font-bold text-slate-900">Últimas ventas</h2>
@@ -214,14 +217,14 @@
                                     {{ $boleto->estado }}
                                 </span>
                             </span>
-                            <span class="mt-0.5 block truncate text-xs text-slate-400">
+                            <span class="mt-0.5 block truncate text-xs text-slate-500">
                                 {{ $boleto->viaje?->origen }} → {{ $boleto->viaje?->destino }}
                                 · {{ $boleto->detalles_count }} pasajero(s)
                             </span>
                         </span>
                         <span class="text-right">
                             <span class="block text-sm font-bold text-slate-900">Bs {{ number_format((float) $boleto->monto_total, 2) }}</span>
-                            <span class="block text-[11px] text-slate-400">
+                            <span class="block text-[11px] text-slate-500">
                                 {{ $boleto->fecha_compra ? \Carbon\Carbon::parse($boleto->fecha_compra)->format('d/m/Y') : '—' }}
                             </span>
                         </span>

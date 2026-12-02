@@ -14,14 +14,15 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de pasajeros asignados a cada boleto</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">Boleto</th>
-                    <th class="px-4 py-3">Pasajero</th>
-                    <th class="px-4 py-3">Viaje</th>
-                    <th class="px-4 py-3">Asiento</th>
-                    <th class="px-4 py-3">Monto</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">Boleto</th>
+                    <th scope="col" class="px-4 py-3">Pasajero</th>
+                    <th scope="col" class="px-4 py-3">Viaje</th>
+                    <th scope="col" class="px-4 py-3">Asiento</th>
+                    <th scope="col" class="px-4 py-3">Monto</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -35,13 +36,13 @@
                         </td>
                         <td class="px-4 py-3">
                             {{ $detalle->pasajero?->nombres }} {{ $detalle->pasajero?->apellidos }}
-                            <span class="block text-xs text-slate-400">CI {{ $detalle->ci_pasajero }}</span>
+                            <span class="block text-xs text-slate-500">CI {{ $detalle->ci_pasajero }}</span>
                         </td>
                         <td class="px-4 py-3">
                             @if ($detalle->viaje)
                                 {{ $detalle->viaje->origen }} → {{ $detalle->viaje->destino }}
-                                <span class="block text-xs text-slate-400">
-                                    {{ \Carbon\Carbon::parse($detalle->viaje->fecha_partida)->format('d/m/Y') }}
+                                <span class="block text-xs text-slate-500">
+                                    <time datetime="{{ $detalle->viaje->fecha_partida }}">{{ \Carbon\Carbon::parse($detalle->viaje->fecha_partida)->format('d/m/Y') }}</time>
                                     · {{ $detalle->viaje->placa }}
                                 </span>
                             @else
@@ -50,7 +51,7 @@
                         </td>
                         <td class="px-4 py-3">
                             N° {{ $detalle->asiento?->nro_asiento }}
-                            <span class="block text-xs text-slate-400">{{ $detalle->asiento?->ubicacion }}</span>
+                            <span class="block text-xs text-slate-500">{{ $detalle->asiento?->ubicacion }}</span>
                         </td>
                         <td class="px-4 py-3 font-semibold text-slate-800">Bs {{ number_format((float) $detalle->monto, 2) }}</td>
                         <td class="px-4 py-3">

@@ -19,6 +19,15 @@ body {
     background-attachment: fixed;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+}
+
 ::selection {
     background-color: #c7d2fe;
     color: #1e1b4b;
@@ -61,6 +70,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     .page-enter {
         animation: none;
     }

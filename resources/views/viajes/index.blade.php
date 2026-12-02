@@ -14,14 +14,15 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de viajes programados</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">Ruta</th>
-                    <th class="px-4 py-3">Salida</th>
-                    <th class="px-4 py-3">Llegada</th>
-                    <th class="px-4 py-3">Bus</th>
-                    <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">Ruta</th>
+                    <th scope="col" class="px-4 py-3">Salida</th>
+                    <th scope="col" class="px-4 py-3">Llegada</th>
+                    <th scope="col" class="px-4 py-3">Bus</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -31,20 +32,22 @@
                             {{ $viaje->origen }} → {{ $viaje->destino }}
                         </td>
                         <td class="px-4 py-3 text-slate-600">
-                            {{ \Carbon\Carbon::parse($viaje->fecha_partida)->format('d/m/Y') }}
-                            <span class="block text-xs text-slate-400">{{ substr($viaje->hora_salida, 0, 5) }}</span>
+                            <time datetime="{{ $viaje->fecha_partida }}">{{ \Carbon\Carbon::parse($viaje->fecha_partida)->format('d/m/Y') }}</time>
+                            <time datetime="{{ $viaje->hora_salida }}" class="block text-xs text-slate-500">{{ substr($viaje->hora_salida, 0, 5) }} h</time>
                         </td>
                         <td class="px-4 py-3 text-slate-600">
                             @if ($viaje->fecha_llegada)
-                                {{ \Carbon\Carbon::parse($viaje->fecha_llegada)->format('d/m/Y') }}
-                                <span class="block text-xs text-slate-400">{{ $viaje->hora_llegada ? substr($viaje->hora_llegada, 0, 5) : '' }}</span>
+                                <time datetime="{{ $viaje->fecha_llegada }}">{{ \Carbon\Carbon::parse($viaje->fecha_llegada)->format('d/m/Y') }}</time>
+                                @if ($viaje->hora_llegada)
+                                    <time datetime="{{ $viaje->hora_llegada }}" class="block text-xs text-slate-500">{{ substr($viaje->hora_llegada, 0, 5) }} h</time>
+                                @endif
                             @else
                                 —
                             @endif
                         </td>
                         <td class="px-4 py-3">
                             <span class="font-mono font-semibold">{{ $viaje->placa }}</span>
-                            <span class="block text-xs text-slate-400">{{ $viaje->bus?->empresa?->nombre_empresa }}</span>
+                            <span class="block text-xs text-slate-500">{{ $viaje->bus?->empresa?->nombre_empresa }}</span>
                         </td>
                         <td class="px-4 py-3">
                             @php

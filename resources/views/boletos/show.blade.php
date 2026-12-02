@@ -27,7 +27,13 @@
                 <div class="flex justify-between gap-4">
                     <dt class="text-slate-500">Fecha de compra</dt>
                     <dd class="text-slate-900">
-                        {{ $boleto->fecha_compra ? \Carbon\Carbon::parse($boleto->fecha_compra)->format('d/m/Y H:i') : '—' }}
+                        @if ($boleto->fecha_compra)
+                            <time datetime="{{ \Carbon\Carbon::parse($boleto->fecha_compra)->toIso8601String() }}">
+                                {{ \Carbon\Carbon::parse($boleto->fecha_compra)->format('d/m/Y H:i') }}
+                            </time>
+                        @else
+                            —
+                        @endif
                     </dd>
                 </div>
                 <div class="flex justify-between gap-4">
@@ -52,8 +58,8 @@
                     <div>
                         <dt class="text-slate-500">Salida</dt>
                         <dd class="text-slate-900">
-                            {{ \Carbon\Carbon::parse($boleto->viaje->fecha_partida)->format('d/m/Y') }}
-                            {{ substr($boleto->viaje->hora_salida, 0, 5) }}
+                            <time datetime="{{ $boleto->viaje->fecha_partida }}">{{ \Carbon\Carbon::parse($boleto->viaje->fecha_partida)->format('d/m/Y') }}</time>
+                            <time datetime="{{ $boleto->viaje->hora_salida }}">{{ substr($boleto->viaje->hora_salida, 0, 5) }} h</time>
                         </dd>
                     </div>
                     <div>
@@ -76,13 +82,14 @@
             <h2 class="font-semibold text-slate-900">Pasajeros del boleto</h2>
         </div>
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Pasajeros asignados al boleto {{ $boleto->nro_control }}</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">Pasajero</th>
-                    <th class="px-4 py-3">CI</th>
-                    <th class="px-4 py-3">Asiento</th>
-                    <th class="px-4 py-3">Monto</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">Pasajero</th>
+                    <th scope="col" class="px-4 py-3">CI</th>
+                    <th scope="col" class="px-4 py-3">Asiento</th>
+                    <th scope="col" class="px-4 py-3">Monto</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -94,7 +101,7 @@
                         <td class="px-4 py-3">{{ $detalle->ci_pasajero }}</td>
                         <td class="px-4 py-3">
                             N° {{ $detalle->asiento?->nro_asiento }}
-                            <span class="block text-xs text-slate-400">{{ $detalle->asiento?->ubicacion }}</span>
+                            <span class="block text-xs text-slate-500">{{ $detalle->asiento?->ubicacion }}</span>
                         </td>
                         <td class="px-4 py-3">Bs {{ number_format((float) $detalle->monto, 2) }}</td>
                         <td class="px-4 py-3">

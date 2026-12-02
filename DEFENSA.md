@@ -26,7 +26,7 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 | Validaciones y reglas de negocio | ✅ Implementadas | Ver sección 5 |
 | Seguridad básica | ✅ Implementada | Cabeceras, CSRF, HTTPS en producción, cookies seguras |
 | Pruebas automatizadas | ✅ 11 pruebas / 75 aserciones | `php artisan test` |
-| Diseño responsive | ✅ Terminado | Sidebar escritorio + barra móvil, Tailwind |
+| Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
 | Docker + Nginx | ✅ Configurado | `Dockerfile`, `docker/`, `compose.yaml` |
 | Despliegue en Render + Aiven | ⏳ Preparado, no ejecutado | `render.yaml`, `DEPLOY.md` |
 | Login y roles | ❌ No existe (nunca estuvo en el proyecto) | Ver limitaciones |
@@ -45,6 +45,59 @@ producción y el módulo de autenticación.
 - **Pruebas:** PHPUnit / Laravel Testing.
 - **Despliegue:** Docker multi-etapa (Node + PHP-FPM) + Nginx + Render.
 - **Control de versiones:** Git (5+ commits locales).
+
+---
+
+## 3.1 Frontend: HTML5 semántico y CSS responsive
+
+### HTML5 semántico y válido
+
+- **Landmarks**: `<header>`, `<nav>`, `<main id="contenido">`, `<aside>` y `<footer>`.
+- **Accesibilidad**: enlace "Saltar al contenido principal", `aria-current="page"`
+  en la navegación y `aria-label` en cada `nav`.
+- **Breadcrumb** con `<nav aria-label="Ruta de navegación">` + `<ol><li>`.
+- **Tablas** con `<caption>` (oculto visualmente), `<thead>` y
+  `<th scope="col">`.
+- **Fechas** con `<time datetime="...">`.
+- **Formularios** con `<label for>`, `required` y token CSRF.
+- **Mensajes** con `role="status"` (éxito) y `role="alert"` (error).
+- `lang="es"`, `meta description` y `theme-color`.
+
+Se renderizaron **23 páginas** (listados, formularios, detalle y dashboard) y se
+validaron con `html-validate` usando `.htmlvalidate.json`: **0 errores**.
+
+```powershell
+npx --yes html-validate --config .htmlvalidate.json "ruta/a/html/*.html"
+```
+
+Reglas desactivadas por ser de estilo o generadas por el framework:
+`void-style`, `no-trailing-whitespace`, `valid-autocomplete` (la genera `@csrf`
+de Laravel) y `no-inline-style` (barra de progreso dinámica). El resto de reglas
+semánticas de HTML5 permanece activo.
+
+### CSS responsive (Flex/Grid)
+
+- Tailwind CSS 4 + Vite, tipografía **Manrope**.
+- **Flex** para sidebar, navegación y tarjetas; **Grid** para dashboard y
+  formularios.
+- Breakpoints: `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
+- Sidebar fija en escritorio (≥1024 px) y barra horizontal en móvil.
+- Dashboard: tarjetas de **2 → 3 → 6 columnas**; formularios de **1 → 2**.
+- Tablas: contenedor `overflow-x-auto` con scroll interno, sin desbordar la
+  página; corregido con `min-w-0` en las tarjetas del dashboard.
+- Probado a **360, 768 y 1280 px**: `overflowX = 0` en dashboard, pasajeros,
+  formulario, boleto, asientos y viajes.
+- Respeta `prefers-reduced-motion`.
+
+### Diseño propio y UX consistente
+
+- Identidad visual: sidebar `slate-950`, acento índigo→sky y fondo con
+  degradados.
+- Componentes homogéneos: tarjetas, pills de estado, botones, tablas,
+  breadcrumb, mensajes y paginación.
+- Paginación propia en español: "Mostrando 1 a 15 de 110 registros".
+- **Lighthouse** en dashboard y formulario: **Accessibility 100,
+  Best Practices 100, SEO 100**.
 
 ---
 

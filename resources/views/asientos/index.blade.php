@@ -14,15 +14,16 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de asientos por bus</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">ID</th>
-                    <th class="px-4 py-3">N° asiento</th>
-                    <th class="px-4 py-3">Piso</th>
-                    <th class="px-4 py-3">Ubicación</th>
-                    <th class="px-4 py-3">Bus</th>
-                    <th class="px-4 py-3">Empresa</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">ID</th>
+                    <th scope="col" class="px-4 py-3">N° asiento</th>
+                    <th scope="col" class="px-4 py-3">Piso</th>
+                    <th scope="col" class="px-4 py-3">Ubicación</th>
+                    <th scope="col" class="px-4 py-3">Bus</th>
+                    <th scope="col" class="px-4 py-3">Empresa</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

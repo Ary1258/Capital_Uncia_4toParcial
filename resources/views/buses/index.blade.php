@@ -14,14 +14,15 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de buses de la flota</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">Placa</th>
-                    <th class="px-4 py-3">Propietario</th>
-                    <th class="px-4 py-3">Tipo</th>
-                    <th class="px-4 py-3">Capacidad</th>
-                    <th class="px-4 py-3">Empresa</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">Placa</th>
+                    <th scope="col" class="px-4 py-3">Propietario</th>
+                    <th scope="col" class="px-4 py-3">Tipo</th>
+                    <th scope="col" class="px-4 py-3">Capacidad</th>
+                    <th scope="col" class="px-4 py-3">Empresa</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -33,7 +34,7 @@
                         <td class="px-4 py-3">{{ $bus->capacidad }} asientos</td>
                         <td class="px-4 py-3">
                             {{ $bus->empresa?->nombre_empresa ?? '—' }}
-                            <span class="block text-xs text-slate-400">{{ $bus->empresa?->oficina }}</span>
+                            <span class="block text-xs text-slate-500">{{ $bus->empresa?->oficina }}</span>
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-3">

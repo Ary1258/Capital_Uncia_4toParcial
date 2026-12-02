@@ -14,13 +14,14 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de empresas de transporte registradas</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">Empresa</th>
-                    <th class="px-4 py-3">Oficina</th>
-                    <th class="px-4 py-3">Teléfono</th>
-                    <th class="px-4 py-3">Buses</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">Empresa</th>
+                    <th scope="col" class="px-4 py-3">Oficina</th>
+                    <th scope="col" class="px-4 py-3">Teléfono</th>
+                    <th scope="col" class="px-4 py-3">Buses</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">

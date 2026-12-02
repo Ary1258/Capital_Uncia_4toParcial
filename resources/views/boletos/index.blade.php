@@ -14,14 +14,15 @@
 @section('content')
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <caption class="sr-only">Listado de boletos emitidos</caption>
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
-                    <th class="px-4 py-3">N° control</th>
-                    <th class="px-4 py-3">Fecha</th>
-                    <th class="px-4 py-3">Viaje</th>
-                    <th class="px-4 py-3">Monto</th>
-                    <th class="px-4 py-3">Estado</th>
-                    <th class="px-4 py-3 text-right">Acciones</th>
+                    <th scope="col" class="px-4 py-3">N° control</th>
+                    <th scope="col" class="px-4 py-3">Fecha</th>
+                    <th scope="col" class="px-4 py-3">Viaje</th>
+                    <th scope="col" class="px-4 py-3">Monto</th>
+                    <th scope="col" class="px-4 py-3">Estado</th>
+                    <th scope="col" class="px-4 py-3 text-right">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -29,13 +30,19 @@
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 font-mono font-semibold text-slate-800">{{ $boleto->nro_control }}</td>
                         <td class="px-4 py-3 text-slate-600">
-                            {{ $boleto->fecha_compra ? \Carbon\Carbon::parse($boleto->fecha_compra)->format('d/m/Y H:i') : '—' }}
+                            @if ($boleto->fecha_compra)
+                                <time datetime="{{ \Carbon\Carbon::parse($boleto->fecha_compra)->toIso8601String() }}">
+                                    {{ \Carbon\Carbon::parse($boleto->fecha_compra)->format('d/m/Y H:i') }}
+                                </time>
+                            @else
+                                —
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             @if ($boleto->viaje)
                                 {{ $boleto->viaje->origen }} → {{ $boleto->viaje->destino }}
-                                <span class="block text-xs text-slate-400">
-                                    {{ \Carbon\Carbon::parse($boleto->viaje->fecha_partida)->format('d/m/Y') }}
+                                <span class="block text-xs text-slate-500">
+                                    <time datetime="{{ $boleto->viaje->fecha_partida }}">{{ \Carbon\Carbon::parse($boleto->viaje->fecha_partida)->format('d/m/Y') }}</time>
                                     · {{ $boleto->viaje->placa }}
                                 </span>
                             @else
