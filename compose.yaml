@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: capital-uncia:local
+    container_name: capital-uncia-app
+    ports:
+      - "8000:10000"
+    environment:
+      PORT: "10000"
+      APP_NAME: "Capital Uncia"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: "base64:lddgkBiPHiyBQKBKE9cOWegUAz3B8TS3wfMT5BDvqh0="
+      APP_URL: "http://localhost:8000"
+      APP_LOCALE: es
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: info
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_DATABASE: capital_uncia
+      DB_USERNAME: capital
+      DB_PASSWORD: capital_secret
+      SESSION_DRIVER: cookie
+      SESSION_SECURE_COOKIE: "false"
+      SESSION_SAME_SITE: lax
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: local
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: capital-uncia-mysql
+    environment:
+      MYSQL_DATABASE: capital_uncia
+      MYSQL_USER: capital
+      MYSQL_PASSWORD: capital_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/schema/capital_uncia.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
