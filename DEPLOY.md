@@ -39,10 +39,22 @@ Las 7 migraciones nuevas (`database/migrations/2026_01_01_*.php`) empiezan con
 
 El entrypoint ejecuta `php artisan migrate --force` en cada arranque; es seguro en ambos casos.
 
-### Dump generado
+### Dump y datos de demostración
 
 `database/schema/capital_uncia.sql` contiene el DDL exacto de las 7 tablas con sus
-claves foráneas y `SET FOREIGN_KEY_CHECKS=0`, listo para importar en MySQL 8.
+claves foráneas, `SET FOREIGN_KEY_CHECKS=0` y los datos de demostración (3 empresas,
+3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles), listo para
+importar en MySQL 8.
+
+Los mismos datos se pueden regenerar en local con:
+
+```powershell
+php artisan db:seed --class=DemoDataSeeder
+```
+
+El seeder es idempotente: se puede ejecutar varias veces sin duplicar registros.
+`DatabaseSeeder` también lo invoca, así que `php artisan migrate:fresh --seed`
+deja la base lista con datos.
 
 ---
 
