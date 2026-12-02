@@ -16,9 +16,9 @@ Docker multi-etapa y despliegue gratuito en Render.
 | Tablas | `empresa`, `bus`, `asiento`, `viaje`, `pasajero`, `boleto`, `detalle_boleto` |
 | Datos | Las 7 tablas estaban vacías (0 filas) |
 | Modelos | 7 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.) |
-| Controladores web | Solo `PasajeroController` está implementado (CRUD + validación) |
-| Rutas web | `/` redirige a `/pasajeros`; `Route::resource('pasajeros')` |
-| Vistas | `pasajeros/index|create|edit` (HTML sin Vite/CSS) + `welcome.blade.php` |
+| Controladores web | CRUD completo de `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos` y `detalle-boletos` + dashboard |
+| Rutas web | `/` dashboard; `Route::resource(...)` para los 7 módulos |
+| Vistas | Layout compartido con Tailwind/Vite, dashboard y vistas index/create/edit (más `boletos.show`) |
 | Autenticación / roles | **No existen** en el proyecto: no hay rutas `login`, controladores de auth, middleware de roles, ni migraciones/seeders de permisos |
 | `.sql` | No existía. Se generó `database/schema/capital_uncia.sql` desde MySQL local |
 | Migraciones del dominio | No existían. Se crearon 7 migraciones idempotentes (ver nota) |
@@ -141,8 +141,8 @@ Notas:
 
 - No se cachea la configuración en el build (las variables de Render no existen ahí).
   Se cachea en el entrypoint, en tiempo de ejecución.
-- `php artisan route:cache` funciona porque la ruta `/` se cambió a
-  `Route::redirect('/', '/pasajeros')` (sin closures).
+- `php artisan route:cache` funciona porque todas las rutas web usan controladores
+  (el dashboard es un `__invoke`, no un closure).
 - Nginx escucha en `$PORT` (Render lo inyecta; por defecto 10000).
 
 ---
@@ -248,10 +248,10 @@ Si el nombre `capital-uncia` ya está ocupado, Render pedirá otro nombre; actua
 
 ## Fase 7 — Verificación en producción
 
-1. **Web:** abre `https://TU-SERVICIO.onrender.com/` → debe redirigir a `/pasajeros`.
-   Comprueba que la tabla y los formularios cargan. (No hay login todavía; si se
-   añade auth, valida login/logout y cookies `Secure` en DevTools → Application →
-   Cookies.)
+1. **Web:** abre `https://TU-SERVICIO.onrender.com/` → debe cargar el dashboard con
+   estilos. Recorre los módulos Pasajeros, Empresas, Buses, Asientos, Viajes, Boletos
+   y Detalle. (No hay login todavía; si se añade auth, valida login/logout y cookies
+   `Secure` en DevTools → Application → Cookies.)
 2. **Salud:** `curl.exe -i https://TU-SERVICIO.onrender.com/api/v1/salud`
    debe devolver `200` y `{"status":"ok","database":"connected"}`.
 3. **Datos:** `GET /api/v1/pasajeros`, `GET /api/v1/empresas`, etc.
