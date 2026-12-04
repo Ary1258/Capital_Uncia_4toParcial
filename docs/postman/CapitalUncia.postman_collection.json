@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "c0a8014e-7a1f-4c1e-9c2a-capitaluncia01",
     "name": "Capital Uncia - API v1",
-    "description": "Colección de la API REST v1 de Capital Uncia.\n\nAutenticación: Bearer token (variable {{token}}). El endpoint /salud es público.\n\nToken demo: cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f (AdminUserSeeder).\nEn producción se rota con: php artisan api:token admin@capitaluncia.test\n\nOrden recomendado: Salud → Pasajeros (CRUD) → resto de listados → Seguridad.\nEl POST de pasajeros guarda el CI creado en la variable {{pasajeroCi}} para las siguientes peticiones.",
+    "description": "Colección de la API REST v1 de Capital Uncia.\n\nAutenticación: Bearer token (variable {{token}}). El endpoint /salud es público.\n\nToken demo: cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f (AdminUserSeeder).\nEn producción se rota con: php artisan api:token Ary1258\n\nOrden recomendado: Salud → Pasajeros (CRUD) → resto de listados → Seguridad.\nEl POST de pasajeros guarda el CI creado en la variable {{pasajeroCi}} para las siguientes peticiones.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

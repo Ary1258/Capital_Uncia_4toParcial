@@ -31,7 +31,8 @@ Sistema web de venta de pasajes de buses: administra empresas, flota, asientos, 
 | Elemento | Valor |
 |---|---|
 | Panel web | `http://localhost:8000` (local) |
-| Usuario demo | `admin@capitaluncia.test` |
+| Usuario demo | `Ary1258` |
+| Correo demo | `admin@capitaluncia.test` (también sirve para iniciar sesión) |
 | Contraseña demo | `password` |
 | Token API demo | `cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f` |
 | Salud de la API | `GET /api/v1/salud` (pública) |
@@ -211,13 +212,13 @@ Comandos útiles:
 php artisan test
 php artisan db:seed --class=AdminUserSeeder
 php artisan db:seed --class=DemoDataSeeder
-php artisan api:token admin@capitaluncia.test --name="Mi token"
+php artisan api:token Ary1258 --name="Mi token"
 npm run build
 ```
 
 > En esta máquina (PowerShell) usa `npm.cmd` si `npm.ps1` está bloqueado por la política de scripts.
 
-Datos demo: 3 empresas, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles.
+Datos demo: 1 empresa (Capital Uncia con oficinas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles.
 
 ---
 
@@ -233,7 +234,7 @@ Datos demo: 3 empresas, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos 
 Crear un token nuevo:
 
 ```bash
-php artisan api:token admin@capitaluncia.test --name="Postman"
+php artisan api:token Ary1258 --name="Postman"
 ```
 
 El valor se muestra una sola vez; en la base solo se guarda su hash SHA-256. El token demo se crea desde `AdminUserSeeder` y debe rotarse en producción.
@@ -351,7 +352,7 @@ Postman: `GET /api/v1/pasajeros?q=Ana&per_page=10`.
 php artisan test
 ```
 
-Cobertura actual: **21 pruebas / 110 aserciones**.
+Cobertura actual: **22 pruebas / 115 aserciones**.
 
 - CRUD web de los 7 módulos y reglas de negocio.
 - Login, logout, invitados redirigidos y credenciales inválidas.
@@ -410,7 +411,7 @@ app/
   Http/Middleware/             SecurityHeaders, AuthenticateApi
   Models/                      7 modelos de dominio + User + ApiToken
 database/
-  migrations/                  users/cache/jobs + 7 tablas + api_tokens
+  migrations/                  users (+ username)/cache/jobs + 7 tablas + api_tokens
   seeders/                     AdminUserSeeder, DemoDataSeeder
   schema/capital_uncia.sql     DDL + datos demo para Aiven
 docker/                        nginx, php.ini, entrypoint

@@ -24,17 +24,32 @@ class AuthTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Iniciar sesión')
-            ->assertSee('admin@capitaluncia.test');
+            ->assertSee('Ary1258');
     }
 
-    public function test_user_can_login_with_valid_credentials(): void
+    public function test_user_can_login_with_username(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'Ary1258',
+            'email' => 'admin@example.test',
+        ]);
+
+        $this->post(route('login.store'), [
+            'login' => 'Ary1258',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_user_can_login_with_email(): void
     {
         $user = User::factory()->create([
             'email' => 'admin@example.test',
         ]);
 
         $this->post(route('login.store'), [
-            'email' => 'admin@example.test',
+            'login' => 'admin@example.test',
             'password' => 'password',
         ])->assertRedirect(route('dashboard'));
 
@@ -44,13 +59,14 @@ class AuthTest extends TestCase
     public function test_user_cannot_login_with_invalid_password(): void
     {
         User::factory()->create([
+            'username' => 'Ary1258',
             'email' => 'admin@example.test',
         ]);
 
         $this->post(route('login.store'), [
-            'email' => 'admin@example.test',
+            'login' => 'Ary1258',
             'password' => 'incorrecta',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('login');
 
         $this->assertGuest();
     }

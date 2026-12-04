@@ -51,10 +51,10 @@
                     @csrf
 
                     <div>
-                        <label for="email" class="mb-1 block text-sm font-medium text-slate-700">Correo electrónico</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}"
-                               autocomplete="username" inputmode="email" required autofocus
-                               @error('email') aria-invalid="true" @enderror
+                        <label for="login" class="mb-1 block text-sm font-medium text-slate-700">Usuario o correo electrónico</label>
+                        <input id="login" name="login" type="text" value="{{ old('login') }}"
+                               autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus
+                               @error('login') aria-invalid="true" @enderror
                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
                     </div>
 
@@ -85,8 +85,8 @@
                     <p class="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Credenciales de demostración</p>
                     <dl class="mt-2 space-y-1 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <dt class="text-slate-500">Correo</dt>
-                            <dd class="font-mono font-semibold text-slate-800">admin@capitaluncia.test</dd>
+                            <dt class="text-slate-500">Usuario</dt>
+                            <dd class="font-mono font-semibold text-slate-800">Ary1258</dd>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <dt class="text-slate-500">Contraseña</dt>

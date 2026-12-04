@@ -18,14 +18,32 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::query()->firstOrCreate(
-            ['email' => 'admin@capitaluncia.test'],
-            [
-                'name' => 'Administrador',
+        $user = User::query()
+            ->where('username', 'Ary1258')
+            ->orWhere('email', 'admin@capitaluncia.test')
+            ->first();
+
+        if ($user === null) {
+            $user = User::query()->create([
+                'name' => 'Ary1258',
+                'username' => 'Ary1258',
+                'email' => 'admin@capitaluncia.test',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
-            ]
-        );
+            ]);
+        } else {
+            $user->fill([
+                'name' => 'Ary1258',
+                'username' => 'Ary1258',
+                'email' => 'admin@capitaluncia.test',
+            ]);
+
+            if ($user->email_verified_at === null) {
+                $user->email_verified_at = now();
+            }
+
+            $user->save();
+        }
 
         $demoToken = (string) config('app.demo_api_token', '');
 

@@ -48,7 +48,7 @@ CREATE TABLE `bus` (
   CONSTRAINT `fk_bus_empresa` FOREIGN KEY (`id_empresa`) REFERENCES `empresa` (`id_empresa`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-INSERT INTO `bus` VALUES ('ABC-123','Trans Andino S.R.L.','Ejecutivo',40,1),('POT-456','Flota Potosí S.A.','Semi Cama',40,2),('SUR-789','Expreso del Sur Ltda.','Doble Piso',30,3);
+INSERT INTO `bus` VALUES ('ABC-123','Capital Uncia S.R.L.','Ejecutivo',40,1),('POT-456','Capital Uncia S.R.L.','Semi Cama',40,1),('SUR-789','Capital Uncia S.R.L.','Doble Piso',30,1);
 DROP TABLE IF EXISTS `detalle_boleto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -82,7 +82,7 @@ CREATE TABLE `empresa` (
   PRIMARY KEY (`id_empresa`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-INSERT INTO `empresa` VALUES (1,'Trans Andino','Terminal Potosí, Andén 3','71234567'),(2,'Flota Potosí','Terminal Potosí, Andén 7','72345678'),(3,'Expreso del Sur','Terminal Sucre, Andén 2','73456789');
+INSERT INTO `empresa` VALUES (1,'Capital Uncia','Uncia, Cochabamba, Llallagua, Sucre y Oruro','71234567');
 DROP TABLE IF EXISTS `pasajero`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;

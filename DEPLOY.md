@@ -31,8 +31,10 @@ Docker multi-etapa y despliegue gratuito en Render.
 
 ### Migraciones idempotentes
 
-Las 7 migraciones nuevas (`database/migrations/2026_01_01_*.php`) empiezan con
-`Schema::hasTable(...)`, por lo que:
+Las migraciones nuevas (`database/migrations/2026_01_01_*.php`: 7 tablas de
+dominio, `api_tokens` y la columna `username`) son idempotentes: las tablas
+comprueban `Schema::hasTable(...)` y la columna comprueba `Schema::hasColumn(...)`.
+Por eso:
 
 - Si importas el `.sql` en Aiven, no intentan recrear tablas existentes.
 - Si arrancas con una BD vacía, crean el esquema completo.
@@ -44,9 +46,9 @@ demo y el token de la API solo si no existen.
 ### Dump y datos de demostración
 
 `database/schema/capital_uncia.sql` contiene el DDL exacto de las 7 tablas con sus
-claves foráneas, `SET FOREIGN_KEY_CHECKS=0` y los datos de demostración (3 empresas,
-3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles), listo para
-importar en MySQL 8.
+claves foráneas, `SET FOREIGN_KEY_CHECKS=0` y los datos de demostración (1 empresa
+Capital Uncia, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles),
+listo para importar en MySQL 8.
 
 Los mismos datos se pueden regenerar en local con:
 
@@ -80,7 +82,7 @@ usa el middleware `api.auth`, que acepta:
 2. `Authorization: Bearer <token>` para Postman/curl/apps.
 
 El token se guarda como hash SHA-256 en `api_tokens`. Se emite con
-`php artisan api:token admin@capitaluncia.test --name="Postman"` y solo se
+`php artisan api:token Ary1258 --name="Postman"` y solo se
 muestra una vez. Sin credenciales, la API responde `401` con
 `WWW-Authenticate: Bearer`.
 

@@ -112,7 +112,7 @@ return [
     |
     | AdminUserSeeder crea este token para el usuario administrador. Está
     | pensado para la colección Postman y la demo. En producción se debe
-    | rotar con `php artisan api:token admin@capitaluncia.test`.
+    | rotar con `php artisan api:token Ary1258`.
     |
     */
 

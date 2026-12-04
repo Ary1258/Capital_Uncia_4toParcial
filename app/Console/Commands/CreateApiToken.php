@@ -8,16 +8,19 @@ use Illuminate\Console\Command;
 
 class CreateApiToken extends Command
 {
-    protected $signature = 'api:token {email : Correo del usuario} {--name=postman : Nombre del token}';
+    protected $signature = 'api:token {user : Usuario o correo} {--name=postman : Nombre del token}';
 
     protected $description = 'Genera un token Bearer para consumir la API v1';
 
     public function handle(): int
     {
-        $user = User::query()->where('email', $this->argument('email'))->first();
+        $user = User::query()
+            ->where('username', $this->argument('user'))
+            ->orWhere('email', $this->argument('user'))
+            ->first();
 
         if ($user === null) {
-            $this->error("No existe un usuario con el correo {$this->argument('email')}.");
+            $this->error("No existe un usuario con el identificador {$this->argument('user')}.");
 
             return self::FAILURE;
         }

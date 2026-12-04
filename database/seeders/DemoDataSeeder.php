@@ -19,27 +19,22 @@ class DemoDataSeeder extends Seeder
      */
     public function run(): void
     {
-        $empresas = [
-            ['nombre_empresa' => 'Trans Andino', 'oficina' => 'Terminal Potosí, Andén 3', 'telefono' => '71234567'],
-            ['nombre_empresa' => 'Flota Potosí', 'oficina' => 'Terminal Potosí, Andén 7', 'telefono' => '72345678'],
-            ['nombre_empresa' => 'Expreso del Sur', 'oficina' => 'Terminal Sucre, Andén 2', 'telefono' => '73456789'],
-        ];
-
-        foreach ($empresas as $empresa) {
-            Empresa::firstOrCreate(
-                ['nombre_empresa' => $empresa['nombre_empresa']],
-                $empresa
-            );
-        }
+        $empresa = Empresa::query()->updateOrCreate(
+            ['nombre_empresa' => 'Capital Uncia'],
+            [
+                'oficina' => 'Uncia, Cochabamba, Llallagua, Sucre y Oruro',
+                'telefono' => '71234567',
+            ]
+        );
 
         $buses = [
-            ['placa' => 'ABC-123', 'propietario' => 'Trans Andino S.R.L.', 'tipo_bus' => 'Ejecutivo', 'capacidad' => 40, 'id_empresa' => Empresa::where('nombre_empresa', 'Trans Andino')->value('id_empresa')],
-            ['placa' => 'POT-456', 'propietario' => 'Flota Potosí S.A.', 'tipo_bus' => 'Semi Cama', 'capacidad' => 40, 'id_empresa' => Empresa::where('nombre_empresa', 'Flota Potosí')->value('id_empresa')],
-            ['placa' => 'SUR-789', 'propietario' => 'Expreso del Sur Ltda.', 'tipo_bus' => 'Doble Piso', 'capacidad' => 30, 'id_empresa' => Empresa::where('nombre_empresa', 'Expreso del Sur')->value('id_empresa')],
+            ['placa' => 'ABC-123', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Ejecutivo', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
+            ['placa' => 'POT-456', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Semi Cama', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
+            ['placa' => 'SUR-789', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Doble Piso', 'capacidad' => 30, 'id_empresa' => $empresa->getKey()],
         ];
 
         foreach ($buses as $bus) {
-            Bus::firstOrCreate(['placa' => $bus['placa']], $bus);
+            Bus::updateOrCreate(['placa' => $bus['placa']], $bus);
 
             $mitad = (int) ceil($bus['capacidad'] / 2);
             $ubicaciones = ['Ventana izquierda', 'Pasillo', 'Ventana derecha'];
@@ -54,6 +49,13 @@ class DemoDataSeeder extends Seeder
                 );
             }
         }
+
+        // Limpia las empresas del conjunto de datos anterior cuando ya no
+        // tienen buses asociados (los buses se reasignaron a Capital Uncia).
+        Empresa::query()
+            ->whereIn('nombre_empresa', ['Trans Andino', 'Flota Potosí', 'Expreso del Sur'])
+            ->doesntHave('buses')
+            ->delete();
 
         $pasajeros = [
             ['ci_pasajero' => '4521876', 'nombres' => 'Ana', 'apellidos' => 'Quispe Mamani', 'edad' => 28, 'telefono' => '71234567', 'genero' => 'Femenino', 'procedencia' => 'Potosí'],

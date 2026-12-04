@@ -22,7 +22,7 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 | CRUD web de los 7 módulos | ✅ Terminado | Dashboard + rutas web protegidas |
 | API REST versionada | ✅ Terminado | Rutas `/api/v1` con token o sesión |
 | Base de datos relacional | ✅ Terminada | 7 tablas con claves foráneas y restricciones |
-| Datos de demostración | ✅ Cargados | 3 empresas, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos, 7 detalles |
+| Datos de demostración | ✅ Cargados | 1 empresa (Capital Uncia, oficinas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos, 7 detalles |
 | Validaciones y reglas de negocio | ✅ Implementadas | Ver sección 5 |
 | Seguridad básica | ✅ Implementada | Cabeceras, CSRF, HTTPS en producción, cookies seguras |
 | Login y sesión | ✅ Implementado | `LoginController`, usuario demo, rutas `guest`/`auth` |
@@ -30,7 +30,7 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 | JavaScript modular + fetch | ✅ Implementado | Módulos ES, validación y confirmaciones |
 | Framework frontend | ✅ Vue 3 + Vue Router | Isla en `/consulta#/` con componentes, rutas y estado reactivo |
 | Colección Postman | ✅ Incluida | `docs/postman/` (colección + 2 environments) |
-| Pruebas automatizadas | ✅ 21 pruebas / 110 aserciones | `php artisan test` |
+| Pruebas automatizadas | ✅ 22 pruebas / 115 aserciones | `php artisan test` |
 | Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
 | Docker + Nginx | ✅ Configurado | `Dockerfile`, `docker/`, `compose.yaml` |
 | Despliegue en Render + Aiven | ⏳ Preparado, no ejecutado | `render.yaml`, `DEPLOY.md` |
@@ -198,7 +198,7 @@ Características:
   cookie de sesión del panel (fetch del mismo origen). `/salud` es pública para
   el healthcheck de Render.
 - **Token personal:** se guarda como hash SHA-256 (`api_tokens`), se emite con
-  `php artisan api:token admin@capitaluncia.test` y nunca se vuelve a mostrar.
+  `php artisan api:token Ary1258` y nunca se vuelve a mostrar.
 - Límite de 60 peticiones por minuto (`throttle:60,1`) → `429`.
 - Paginación con `page` y `per_page` (1–100); fuera de rango → `400`.
 - Búsqueda con `q` (máximo 100 caracteres) sobre columnas relevantes de cada
@@ -264,7 +264,7 @@ variable para encadenar GET → PUT → DELETE.
 php artisan test
 ```
 
-Resultado actual: **21 pruebas, 110 aserciones, todas pasan.**
+Resultado actual: **22 pruebas, 115 aserciones, todas pasan.**
 
 Cubren:
 
@@ -283,8 +283,8 @@ Cubren:
 
 ## 9. Recorrido de demo sugerido (5–7 minutos)
 
-1. **Login** (`/login`): mostrar credenciales demo, entrar y señalar que sin
-   sesión cualquier ruta del panel redirige al login.
+1. **Login** (`/login`): entrar con usuario `Ary1258` y contraseña `password`;
+   señalar que sin sesión cualquier ruta del panel redirige al login.
 2. **Dashboard** (`/`): métricas, próximos viajes, últimas ventas, recaudación y
    el indicador de salud de la API.
 3. **Pasajeros**: listado; abrir “Nuevo pasajero” y mostrar la validación en
