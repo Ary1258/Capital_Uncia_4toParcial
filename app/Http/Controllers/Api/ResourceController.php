@@ -43,6 +43,13 @@ abstract class ResourceController extends Controller
     protected array $relations = [];
 
     /**
+     * Columns used by the `q` search parameter (LIKE, parameterized).
+     *
+     * @var list<string>
+     */
+    protected array $searchable = [];
+
+    /**
      * GET /api/v1/{resource}
      */
     public function index(Request $request): JsonResponse
@@ -50,6 +57,7 @@ abstract class ResourceController extends Controller
         $validator = Validator::make($request->query(), [
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
         ]);
 
         if ($validator->fails()) {
@@ -60,9 +68,21 @@ abstract class ResourceController extends Controller
         }
 
         $perPage = (int) $request->query('per_page', 15);
+        $search = trim((string) $request->query('q', ''));
 
-        $paginator = $this->model()::query()
-            ->with($this->relations)
+        $query = $this->model()::query()->with($this->relations);
+
+        if ($search !== '' && $this->searchable !== []) {
+            $term = '%'.addcslashes($search, '%_\\').'%';
+
+            $query->where(function ($builder) use ($term): void {
+                foreach ($this->searchable as $column) {
+                    $builder->orWhere($column, 'like', $term);
+                }
+            });
+        }
+
+        $paginator = $query
             ->orderBy($this->primaryKey())
             ->paginate($perPage)
             ->appends($request->query());
@@ -74,6 +94,7 @@ abstract class ResourceController extends Controller
                 'per_page' => $paginator->perPage(),
                 'last_page' => $paginator->lastPage(),
                 'total' => $paginator->total(),
+                'query' => $search,
             ],
             'links' => [
                 'first' => $paginator->url(1),

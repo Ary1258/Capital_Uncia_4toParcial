@@ -30,6 +30,11 @@ php artisan storage:link >/dev/null 2>&1 || true
 su-exec www-data php artisan migrate --force --no-interaction \
     || echo "[entrypoint] WARN: migrate failed (check DB_* variables)."
 
+# Crea el usuario administrador y el token demo de la API. Es idempotente:
+# no cambia la contraseña ni duplica el token en reinicios posteriores.
+su-exec www-data php artisan db:seed --class=AdminUserSeeder --force --no-interaction \
+    || echo "[entrypoint] WARN: AdminUserSeeder failed."
+
 su-exec www-data php artisan config:cache
 su-exec www-data php artisan route:cache || su-exec www-data php artisan route:clear
 su-exec www-data php artisan view:cache

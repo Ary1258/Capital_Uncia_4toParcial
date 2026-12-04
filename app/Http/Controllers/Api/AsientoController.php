@@ -10,6 +10,8 @@ class AsientoController extends ResourceController
 {
     protected array $relations = ['bus'];
 
+    protected array $searchable = ['placa', 'ubicacion'];
+
     protected function model(): string
     {
         return Asiento::class;

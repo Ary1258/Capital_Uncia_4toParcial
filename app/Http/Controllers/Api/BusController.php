@@ -10,6 +10,8 @@ class BusController extends ResourceController
 {
     protected array $relations = ['empresa'];
 
+    protected array $searchable = ['placa', 'propietario', 'tipo_bus'];
+
     protected function model(): string
     {
         return Bus::class;

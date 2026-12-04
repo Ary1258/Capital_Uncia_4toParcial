@@ -9,6 +9,8 @@ class ViajeController extends ResourceController
 {
     protected array $relations = ['bus'];
 
+    protected array $searchable = ['origen', 'destino', 'estado', 'placa'];
+
     protected function model(): string
     {
         return Viaje::class;

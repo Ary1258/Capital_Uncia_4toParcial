@@ -3,7 +3,7 @@
 
 <div class="max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <form action="{{ $editing ? route('asientos.update', $asiento) : route('asientos.store') }}"
-          method="POST" class="grid gap-5 sm:grid-cols-2">
+          method="POST" data-validate class="grid gap-5 sm:grid-cols-2">
         @csrf
         @if ($editing)
             @method('PUT')

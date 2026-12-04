@@ -1,59 +1,433 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Capital Uncia
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web de venta de pasajes de buses: administra empresas, flota, asientos, viajes, pasajeros, boletos y el detalle de cada venta. Incluye panel web (Blade + Tailwind), autenticación por sesión, API REST versionada con tokens, pruebas automatizadas y despliegue con Docker + Nginx en Render usando MySQL de Aiven.
 
-## About Laravel
+> Proyecto académico. La lógica de negocio se mantuvo sobre el modelo original de 7 tablas y se amplió con autenticación, API v1, interfaz responsive, JavaScript modular y contenedores.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Contenido
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Demo y credenciales](#demo-y-credenciales)
+- [Funcionalidades](#funcionalidades)
+- [Stack](#stack)
+- [Arquitectura](#arquitectura)
+- [Modelo de datos](#modelo-de-datos)
+- [Instalación local](#instalación-local)
+- [Autenticación](#autenticación)
+- [API REST v1](#api-rest-v1)
+- [JavaScript del frontend](#javascript-del-frontend)
+- [Pruebas](#pruebas)
+- [Docker, Render y Aiven](#docker-render-y-aiven)
+- [Seguridad](#seguridad)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Documentación](#documentación)
+- [Limitaciones y siguientes pasos](#limitaciones-y-siguientes-pasos)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Demo y credenciales
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Elemento | Valor |
+|---|---|
+| Panel web | `http://localhost:8000` (local) |
+| Usuario demo | `admin@capitaluncia.test` |
+| Contraseña demo | `password` |
+| Token API demo | `cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f` |
+| Salud de la API | `GET /api/v1/salud` (pública) |
 
-## Laravel Sponsors
+El usuario y el token los crea `AdminUserSeeder` de forma idempotente. En producción cambia la contraseña y rota el token.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Funcionalidades
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### Panel web
+- Dashboard con métricas de viajes, pasajeros, boletos y recaudación (solo boletos `PAGADO`).
+- CRUD completo de **empresas, buses, asientos, viajes, pasajeros, boletos y detalle de boletos**.
+- Vista de detalle del boleto con sus pasajeros/asientos.
+- Reglas de integridad: no eliminar buses con viajes, no repetir asiento en un viaje, no borrar pasajeros con boletos.
+- Búsqueda en vivo de pasajeros contra la propia API con `fetch`.
+- Interfaz responsive (Flex/Grid), HTML5 semántico, foco visible, `prefers-reduced-motion`.
+- Mensajes de éxito/error con `role="status"` / `role="alert"` y validación en cliente + servidor.
 
-## Contributing
+### API REST v1
+- 7 recursos con `GET/POST/PUT/PATCH/DELETE`, JSON y códigos HTTP estándar.
+- Autenticación por **Bearer token** o por **sesión web** (fetch del panel).
+- Búsqueda `?q=`, paginación `?page=&per_page=`, validación con 422 y 400.
+- Rate limiting de 60 peticiones/minuto.
+- Health check con ping real a MySQL.
+- Middleware de seguridad en todas las respuestas.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Infraestructura
+- Dockerfile multi-etapa (Node + PHP 8.2 FPM + Nginx).
+- `compose.yaml` con MySQL 8 y volumen persistente.
+- Blueprint `render.yaml`, entrypoint con migraciones y seed idempotente.
+- Guía de despliegue en `DEPLOY.md`.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Stack
 
-## Security Vulnerabilities
+| Capa | Tecnología |
+|---|---|
+| Backend | PHP 8.2, Laravel 12 (MVC, Eloquent, validación, middleware) |
+| Base de datos | MySQL 8 / MariaDB (local y Aiven) |
+| Frontend | Blade, Tailwind CSS 4, JavaScript ES modules, Vite 7 |
+| Autenticación | Sesión web + tokens personales SHA-256 |
+| Pruebas | PHPUnit / Laravel Testing (SQLite en memoria) |
+| Servidor | Nginx + PHP-FPM (Docker), Apache/XAMPP en local |
+| Despliegue | Render (Docker) + Aiven MySQL |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Arquitectura
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```mermaid
+flowchart LR
+    U[Usuario] -->|HTTPS| N[Nginx<br/>server_tokens off + gzip]
+    N -->|FastCGI 127.0.0.1:9000| L[Laravel 12<br/>PHP-FPM]
+    L -->|Eloquent / PDO| D[(MySQL<br/>Aiven / local)]
+    U -->|fetch /api/v1| N
+    L -->|Blade + Vite| U
+```
+
+Flujo de una petición web: ruta → middleware (`SecurityHeaders`, `auth`) → controlador → modelo Eloquent → vista Blade.
+Flujo API: `/api/v1` → `throttle:60,1` → `api.auth` (sesión o token) → `ResourceController` → JSON.
+
+Capas principales:
+
+- **Rutas:** `routes/web.php` (panel), `routes/api.php` (API v1), `bootstrap/app.php` (registro y middleware).
+- **Controladores web:** un controlador por módulo; validación con `$request->validate()` y reglas de negocio.
+- **Controladores API:** `Api\ResourceController` base + un controlador por recurso (modelo, clave primaria, reglas, relaciones y columnas de búsqueda).
+- **Modelos:** 7 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.).
+- **Vistas:** layout compartido (`resources/views/layouts/app.blade.php`), dashboard, CRUDs, login y consulta API.
+
+---
+
+## Modelo de datos
+
+7 tablas normalizadas con claves foráneas, `ON UPDATE CASCADE` y restricciones `UNIQUE`:
+
+```mermaid
+erDiagram
+    EMPRESA ||--o{ BUS : tiene
+    BUS ||--o{ ASIENTO : equipa
+    BUS ||--o{ VIAJE : opera
+    VIAJE ||--o{ BOLETO : emite
+    BOLETO ||--o{ DETALLE_BOLETO : contiene
+    VIAJE ||--o{ DETALLE_BOLETO : incluye
+    PASAJERO ||--o{ DETALLE_BOLETO : compra
+    ASIENTO ||--o{ DETALLE_BOLETO : ocupa
+
+    EMPRESA {
+        int id_empresa PK
+        string nombre_empresa
+        string oficina
+        string telefono
+    }
+    BUS {
+        string placa PK
+        string propietario
+        string tipo_bus
+        int capacidad
+        int id_empresa FK
+    }
+    ASIENTO {
+        int id_asiento PK
+        int nro_asiento
+        int piso
+        string ubicacion
+        string placa FK
+    }
+    VIAJE {
+        int id_viaje PK
+        string origen
+        string destino
+        date fecha_partida
+        time hora_salida
+        string placa FK
+        string estado
+    }
+    PASAJERO {
+        string ci_pasajero PK
+        string nombres
+        string apellidos
+        int edad
+        string telefono
+        string genero
+        string procedencia
+    }
+    BOLETO {
+        int id_boleto PK
+        string nro_control
+        datetime fecha_compra
+        decimal monto_total
+        string estado
+        int id_viaje FK
+    }
+    DETALLE_BOLETO {
+        int id_detalle PK
+        int id_boleto FK
+        string ci_pasajero FK
+        int id_viaje FK
+        int id_asiento FK
+        decimal monto
+    }
+```
+
+Restricciones destacadas:
+
+- `asiento (placa, nro_asiento)` único.
+- `detalle_boleto (id_boleto, ci_pasajero)` único: un pasajero no se repite en la misma compra.
+- `detalle_boleto (id_viaje, id_asiento)` único: un asiento no se vende dos veces en el mismo viaje.
+- `boleto.nro_control` único.
+
+El dump con esquema + datos demo está en `database/schema/capital_uncia.sql`. Las migraciones de dominio son idempotentes (`Schema::hasTable`) para poder importar ese dump sin conflictos.
+
+---
+
+## Instalación local
+
+Requisitos: PHP 8.2+, Composer, Node 20+, MySQL/MariaDB.
+
+```bash
+composer install
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
+
+# Crea la base de datos capital_uncia en MySQL y ajusta DB_* en .env
+php artisan migrate --seed
+npm install
+npm run build                 # o npm run dev para desarrollo
+php artisan serve
+```
+
+Abre `http://127.0.0.1:8000` e inicia sesión con las credenciales demo.
+
+Comandos útiles:
+
+```bash
+php artisan test
+php artisan db:seed --class=AdminUserSeeder
+php artisan db:seed --class=DemoDataSeeder
+php artisan api:token admin@capitaluncia.test --name="Mi token"
+npm run build
+```
+
+> En esta máquina (PowerShell) usa `npm.cmd` si `npm.ps1` está bloqueado por la política de scripts.
+
+Datos demo: 3 empresas, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles.
+
+---
+
+## Autenticación
+
+- Login/logout por sesión (`LoginController`, `routes/web.php`).
+- Todas las rutas del panel están protegidas con `auth`; los invitados van a `/login`.
+- Formulario con CSRF, `autocomplete`, `required`, throttling de 10 intentos/minuto y regeneración de sesión.
+- La API acepta:
+  1. **Sesión web** (fetch del mismo origen, sin exponer tokens en el HTML).
+  2. **Token Bearer** para clientes externos (Postman, curl, apps).
+
+Crear un token nuevo:
+
+```bash
+php artisan api:token admin@capitaluncia.test --name="Postman"
+```
+
+El valor se muestra una sola vez; en la base solo se guarda su hash SHA-256. El token demo se crea desde `AdminUserSeeder` y debe rotarse en producción.
+
+---
+
+## API REST v1
+
+Base: `{{APP_URL}}/api/v1`
+Autenticación: `Authorization: Bearer <token>` o cookie de sesión.
+Formato: `Accept: application/json`.
+
+| Método | Ruta | Descripción | Códigos |
+|---|---|---|---|
+| GET | `/api/v1/salud` | Ping real a MySQL | 200 / 503 |
+| GET | `/api/v1/{recurso}` | Listado paginado y búsqueda `?q=` | 200, 400, 401, 429 |
+| GET | `/api/v1/{recurso}/{id}` | Detalle | 200, 401, 404 |
+| POST | `/api/v1/{recurso}` | Crear | 201, 401, 422 |
+| PUT/PATCH | `/api/v1/{recurso}/{id}` | Actualizar | 200, 401, 404, 422 |
+| DELETE | `/api/v1/{recurso}/{id}` | Eliminar | 204, 401, 404 |
+
+Recursos: `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos`, `detalle-boletos`.
+
+Parámetros de listado:
+
+- `page` (entero ≥ 1)
+- `per_page` (1–100, por defecto 15)
+- `q` (texto, máximo 100; busca en columnas relevantes de cada recurso)
+
+Ejemplo de listado:
+
+```json
+{
+  "data": [ ... ],
+  "meta": {
+    "current_page": 1,
+    "per_page": 15,
+    "last_page": 1,
+    "total": 8,
+    "query": "Ana"
+  },
+  "links": {
+    "first": "http://localhost:8000/api/v1/pasajeros?page=1",
+    "prev": null,
+    "next": null,
+    "last": "http://localhost:8000/api/v1/pasajeros?page=1"
+  }
+}
+```
+
+Ejemplos con curl:
+
+```bash
+# Público
+curl -H "Accept: application/json" http://localhost:8000/api/v1/salud
+
+# Token
+curl -H "Accept: application/json" \
+     -H "Authorization: Bearer cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f" \
+     "http://localhost:8000/api/v1/pasajeros?q=Ana"
+
+# Crear
+curl -X POST http://localhost:8000/api/v1/pasajeros \
+     -H "Accept: application/json" \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer <token>" \
+     -d '{"ci_pasajero":"12345678","nombres":"Ana","apellidos":"Pérez"}'
+```
+
+Errores:
+
+- `400` parámetros de consulta inválidos.
+- `401` sin token ni sesión; incluye `WWW-Authenticate: Bearer`.
+- `404` recurso inexistente.
+- `422` validación fallida (`message` + `errors`).
+- `429` límite de 60 req/min por cliente.
+
+Colección Postman: `docs/postman/CapitalUncia.postman_collection.json`
+Environments: `docs/postman/CapitalUncia.local.postman_environment.json` y `...produccion...`.
+
+---
+
+## JavaScript del frontend
+
+Código modular en `resources/js/`:
+
+| Archivo | Responsabilidad |
+|---|---|
+| `app.js` | Punto de entrada; inicializa los módulos |
+| `lib/http.js` | Cliente `fetch` con CSRF, cookies de sesión y `ApiError` |
+| `modules/api-search.js` | Búsqueda en vivo de pasajeros (`GET /api/v1/pasajeros?q=`), debounce, `AbortController` y tabla segura con `textContent` |
+| `modules/api-health.js` | Consulta `/api/v1/salud` y actualiza el indicador del panel |
+| `modules/form-validation.js` | Validación progresiva con `checkValidity`/`reportValidity`, `aria-invalid` y mensajes accesibles |
+| `modules/confirm-actions.js` | Confirmación de acciones destructivas con `data-confirm` (sin JavaScript inline) |
+
+La página **Consulta API** (`/consulta`) demuestra el consumo real de la API: no usa datos quemados y pinta la respuesta JSON sin recargar.
+
+---
+
+## Pruebas
+
+```bash
+php artisan test
+```
+
+Cobertura actual: **18 pruebas / 102 aserciones**.
+
+- CRUD web de los 7 módulos y reglas de negocio.
+- Login, logout, invitados redirigidos y credenciales inválidas.
+- API: salud, 401, listado, búsqueda, CRUD, 422 y 404.
+- Validación de asientos duplicados y borrado protegido de buses.
+
+También se validó el HTML renderizado con `html-validate` (0 errores) y se revisó responsive en 360/768/1280 px. Ver `DEFENSA.md`.
+
+---
+
+## Docker, Render y Aiven
+
+```bash
+docker compose up --build
+```
+
+- App: `http://localhost:8000` (Nginx + PHP-FPM en un solo contenedor).
+- MySQL: `localhost:3307`, volumen `mysql-data`, dump inicial desde `database/schema/capital_uncia.sql`.
+- El entrypoint ejecuta `migrate --force`, `AdminUserSeeder` (idempotente), `config:cache`, `route:cache` y `view:cache`.
+
+Render:
+
+1. Sube el repositorio a GitHub.
+2. Crea un Blueprint desde `render.yaml`.
+3. Configura las variables marcadas `sync: false` (`APP_KEY`, `APP_URL`, `DB_*` de Aiven).
+4. Despliega y verifica `/api/v1/salud`, el login y los módulos.
+
+El paso a paso completo está en [`DEPLOY.md`](DEPLOY.md).
+
+---
+
+## Seguridad
+
+- Cabeceras globales: `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, `Referrer-Policy`, `Permissions-Policy` y HSTS en HTTPS.
+- CSRF en todos los formularios y en el fetch de mutaciones.
+- Validación en servidor con reglas de Laravel y consultas Eloquent parametrizadas (sin SQL concatenado).
+- Tokens API guardados como hash SHA-256; nunca se serializan.
+- Contraseñas con bcrypt; sesión regenerada al iniciar sesión.
+- Rate limiting en API (60/min) y login (10/min).
+- HTTPS forzado en producción y cookies `Secure`.
+- `.env` fuera de Git (`.gitignore`) y secretos de Render con `sync: false`.
+- Nginx con `server_tokens off` y sin exponer `X-Powered-By`.
+
+Checklist de producción: cambiar contraseña demo, rotar `API_DEMO_TOKEN`, definir `APP_KEY`, habilitar TLS de Aiven si aplica y revisar logs.
+
+---
+
+## Estructura del proyecto
+
+```text
+app/
+  Console/Commands/CreateApiToken.php
+  Http/Controllers/            CRUD web + Auth/LoginController
+  Http/Controllers/Api/        API v1 (ResourceController base)
+  Http/Middleware/             SecurityHeaders, AuthenticateApi
+  Models/                      7 modelos de dominio + User + ApiToken
+database/
+  migrations/                  users/cache/jobs + 7 tablas + api_tokens
+  seeders/                     AdminUserSeeder, DemoDataSeeder
+  schema/capital_uncia.sql     DDL + datos demo para Aiven
+docker/                        nginx, php.ini, entrypoint
+docs/postman/                  colección y environments
+resources/
+  css/app.css                  Tailwind + estados JS
+  js/                          módulos fetch/validación/confirmación
+  views/                       layout, dashboard, CRUDs, auth, api-demo
+routes/
+  web.php                      login + panel + CRUDs
+  api.php                      API v1
+tests/Feature/                 ApiTest, AuthTest, WebCrudTest
+Dockerfile  compose.yaml  render.yaml
+DEPLOY.md  DEFENSA.md  README.md
+```
+
+---
+
+## Documentación
+
+- [`DEFENSA.md`](DEFENSA.md): guía de exposición, arquitectura, reglas, demo y preguntas frecuentes.
+- [`DEPLOY.md`](DEPLOY.md): despliegue en Aiven + Render, importación SQL y troubleshooting.
+
+---
+
+## Limitaciones y siguientes pasos
+
+- Un solo rol (administrador); no hay permisos granulares ni recuperación de contraseña.
+- El frontend es server-rendered con Blade (no SPA React/Vue); el consumo de la API se demuestra en `/consulta`.
+- El token demo es público a propósito para la evaluación; rótalo antes de un uso real.
+- El despliegue público requiere las credenciales de Aiven y la URL del repositorio GitHub.
+
+Siguientes pasos sugeridos: roles/permisos, recuperación de contraseña, exportación de reportes y CI con GitHub Actions.

@@ -9,6 +9,8 @@ class EmpresaController extends ResourceController
 {
     protected array $relations = ['buses'];
 
+    protected array $searchable = ['nombre_empresa', 'oficina', 'telefono'];
+
     protected function model(): string
     {
         return Empresa::class;

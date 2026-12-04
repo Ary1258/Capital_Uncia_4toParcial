@@ -19,21 +19,26 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 
 | Aspecto | Estado | Evidencia |
 |---|---|---|
-| CRUD web de los 7 módulos | ✅ Terminado | Dashboard + 47 rutas web |
-| API REST versionada | ✅ Terminado | 36 rutas en `/api/v1` |
+| CRUD web de los 7 módulos | ✅ Terminado | Dashboard + rutas web protegidas |
+| API REST versionada | ✅ Terminado | Rutas `/api/v1` con token o sesión |
 | Base de datos relacional | ✅ Terminada | 7 tablas con claves foráneas y restricciones |
 | Datos de demostración | ✅ Cargados | 3 empresas, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos, 7 detalles |
 | Validaciones y reglas de negocio | ✅ Implementadas | Ver sección 5 |
 | Seguridad básica | ✅ Implementada | Cabeceras, CSRF, HTTPS en producción, cookies seguras |
-| Pruebas automatizadas | ✅ 11 pruebas / 75 aserciones | `php artisan test` |
+| Login y sesión | ✅ Implementado | `LoginController`, usuario demo, rutas `guest`/`auth` |
+| Autenticación de la API | ✅ Implementada | Bearer token SHA-256 o sesión web |
+| JavaScript modular + fetch | ✅ Implementado | `/consulta`, búsqueda en vivo, validación y confirmaciones |
+| Colección Postman | ✅ Incluida | `docs/postman/` (colección + 2 environments) |
+| Pruebas automatizadas | ✅ 18 pruebas / 102 aserciones | `php artisan test` |
 | Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
 | Docker + Nginx | ✅ Configurado | `Dockerfile`, `docker/`, `compose.yaml` |
 | Despliegue en Render + Aiven | ⏳ Preparado, no ejecutado | `render.yaml`, `DEPLOY.md` |
-| Login y roles | ❌ No existe (nunca estuvo en el proyecto) | Ver limitaciones |
+| Roles/permisos | ❌ Un solo rol administrador | Ver limitaciones |
 
 **Conclusión para la defensa:** el sistema funciona completo en local y se puede
-demostrar de principio a fin. Lo que no se puede mostrar aún es la URL en
-producción y el módulo de autenticación.
+demostrar de principio a fin, incluido el login, el consumo de la API con
+JavaScript y la colección Postman. Lo que no se puede mostrar aún es la URL en
+producción.
 
 ---
 
@@ -99,6 +104,25 @@ semánticas de HTML5 permanece activo.
 - **Lighthouse** en dashboard y formulario: **Accessibility 100,
   Best Practices 100, SEO 100**.
 
+### JavaScript modular y consumo de la API
+
+El frontend es Blade renderizado en servidor, pero la interactividad está en
+módulos ES reales (sin JavaScript inline), empaquetados con Vite:
+
+| Archivo | Qué demuestra |
+|---|---|
+| `resources/js/app.js` | Punto de entrada e inicialización de módulos |
+| `resources/js/lib/http.js` | Cliente `fetch` con CSRF, cookies de sesión y errores tipados |
+| `resources/js/modules/api-search.js` | Búsqueda en vivo con `GET /api/v1/pasajeros?q=`, debounce y `AbortController` |
+| `resources/js/modules/api-health.js` | Consulta `/api/v1/salud` y pinta el estado de la API |
+| `resources/js/modules/form-validation.js` | Validación progresiva (`checkValidity`/`reportValidity`) y `aria-invalid` |
+| `resources/js/modules/confirm-actions.js` | Confirmación accesible de acciones destructivas con `data-confirm` |
+
+La página **`/consulta`** es la prueba de que no hay datos quemados: el usuario
+escribe y la tabla se construye con la respuesta JSON de la API, usando
+`textContent` (sin `innerHTML` con datos externos) y cancelando peticiones
+anteriores. El mismo endpoint responde a un token Bearer en Postman.
+
 ---
 
 ## 4. Modelo de datos
@@ -161,20 +185,44 @@ Recursos: `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos`,
 Características:
 
 - Prefijo de versión `v1`.
+- **Autenticación:** `Authorization: Bearer <token>` (clientes externos) o la
+  cookie de sesión del panel (fetch del mismo origen). `/salud` es pública para
+  el healthcheck de Render.
+- **Token personal:** se guarda como hash SHA-256 (`api_tokens`), se emite con
+  `php artisan api:token admin@capitaluncia.test` y nunca se vuelve a mostrar.
 - Límite de 60 peticiones por minuto (`throttle:60,1`) → `429`.
 - Paginación con `page` y `per_page` (1–100); fuera de rango → `400`.
-- Errores siempre en JSON para rutas `api/*`.
+- Búsqueda con `q` (máximo 100 caracteres) sobre columnas relevantes de cada
+  recurso.
+- Errores siempre en JSON para rutas `api/*`; sin credenciales → `401` con
+  `WWW-Authenticate: Bearer`.
 - Nombres de ruta `api.v1.*` para no chocar con las rutas web.
 
 Ejemplos para la demo:
 
 ```powershell
+# Pública
 curl.exe -i http://127.0.0.1:8000/api/v1/salud
-curl.exe -s "http://127.0.0.1:8000/api/v1/pasajeros?per_page=5"
+
+# Con token
+curl.exe -s -H "Accept: application/json" `
+  -H "Authorization: Bearer cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f" `
+  "http://127.0.0.1:8000/api/v1/pasajeros?q=Ana&per_page=5"
+
+# Sin token → 401
+curl.exe -i http://127.0.0.1:8000/api/v1/pasajeros
+
+# Crear
 curl.exe -i -X POST http://127.0.0.1:8000/api/v1/pasajeros `
   -H "Content-Type: application/json" -H "Accept: application/json" `
+  -H "Authorization: Bearer cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f" `
   -d '{\"ci_pasajero\":\"11112222\",\"nombres\":\"Demo\",\"apellidos\":\"Defensa\"}'
 ```
+
+**Postman:** importar `docs/postman/CapitalUncia.postman_collection.json` y el
+environment `CapitalUncia.local.postman_environment.json`. La colección incluye
+pruebas automáticas (200/201/204/401/404/422) y guarda el CI creado en una
+variable para encadenar GET → PUT → DELETE.
 
 ---
 
@@ -186,13 +234,18 @@ curl.exe -i -X POST http://127.0.0.1:8000/api/v1/pasajeros `
   - `X-XSS-Protection: 1; mode=block`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy` restrictiva y HSTS en HTTPS.
-- Protección CSRF en todos los formularios (`@csrf`).
+- Protección CSRF en todos los formularios (`@csrf`) y en el fetch de mutaciones.
+- **Login por sesión** con `Auth::attempt`, throttling de 10 intentos/minuto y
+  regeneración del ID de sesión; logout invalida la sesión y el token CSRF.
+- Rutas web protegidas por el middleware `auth`; invitados → `/login`.
+- **Tokens de API** guardados como hash SHA-256, comparados en el middleware
+  `api.auth` y ocultos en la serialización del modelo.
 - Validación de entrada en cada controlador.
 - Eloquent ORM con consultas parametrizadas (previene inyección SQL).
 - Escapado automático de salida con Blade (`{{ }}`).
 - En producción: `APP_DEBUG=false`, HTTPS forzado, cookies `Secure`, proxies confiables.
 - Sesiones con driver `cookie` para contenedores efímeros.
-- Rate limiting en la API.
+- Rate limiting en la API y en el login.
 
 ---
 
@@ -202,14 +255,15 @@ curl.exe -i -X POST http://127.0.0.1:8000/api/v1/pasajeros `
 php artisan test
 ```
 
-Resultado actual: **11 pruebas, 75 aserciones, todas pasan.**
+Resultado actual: **18 pruebas, 102 aserciones, todas pasan.**
 
 Cubren:
 
 - Salud de la API contra la base de datos.
-- Listado paginado.
-- Flujo CRUD completo de pasajeros vía API.
+- Listado paginado y búsqueda `q` (incluye acentos).
+- `401` sin credenciales y flujo CRUD completo de pasajeros vía API.
 - Validación `422` y recurso inexistente `404`.
+- Login correcto, contraseña inválida, logout e invitados redirigidos.
 - Flujo web completo: empresa → bus → asiento → viaje → pasajero → boleto → detalle.
 - Protección al eliminar un bus con viajes.
 - Asiento ocupado dos veces en el mismo viaje.
@@ -218,15 +272,24 @@ Cubren:
 
 ## 9. Recorrido de demo sugerido (5–7 minutos)
 
-1. **Dashboard** (`/`): mostrar métricas, próximos viajes, últimas ventas y recaudación.
-2. **Pasajeros**: listado con datos; abrir “Nuevo pasajero” y crear uno.
-3. **Empresas → Buses → Asientos**: mostrar relaciones y validaciones.
-4. **Viajes**: crear un viaje seleccionando bus y estado.
-5. **Boletos**: vender un boleto y abrir su detalle (`show`).
-6. **Detalle de boletos**: asignar pasajero y asiento; intentar repetir asiento para demostrar la validación.
-7. **API**: abrir `/api/v1/salud` y `/api/v1/pasajeros` en el navegador o con `curl`.
-8. **Pruebas**: ejecutar `php artisan test` y mostrar el resultado.
-9. **Código**: mostrar `routes/web.php`, `routes/api.php`, un controlador y el modelo.
+1. **Login** (`/login`): mostrar credenciales demo, entrar y señalar que sin
+   sesión cualquier ruta del panel redirige al login.
+2. **Dashboard** (`/`): métricas, próximos viajes, últimas ventas, recaudación y
+   el indicador de salud de la API.
+3. **Pasajeros**: listado; abrir “Nuevo pasajero” y mostrar la validación en
+   cliente (dejar un campo vacío) y la validación del servidor.
+4. **Empresas → Buses → Asientos**: mostrar relaciones y validaciones.
+5. **Viajes**: crear un viaje seleccionando bus y estado.
+6. **Boletos**: vender un boleto y abrir su detalle (`show`).
+7. **Detalle de boletos**: asignar pasajero y asiento; intentar repetir asiento
+   para demostrar la validación.
+8. **Consulta API** (`/consulta`): buscar “Ana” y mostrar que la tabla se pinta
+   con `fetch` contra `/api/v1/pasajeros?q=`, sin recargar.
+9. **API + Postman**: abrir `/api/v1/salud`, ejecutar la colección (200/201/204)
+   y mostrar el `401` sin token en la pestaña Seguridad.
+10. **Pruebas**: ejecutar `php artisan test` y mostrar el resultado.
+11. **Código**: mostrar `routes/web.php`, `routes/api.php`, un controlador, el
+    middleware `AuthenticateApi` y `resources/js/modules/api-search.js`.
 
 > Si el inge pide crear datos en vivo, respeta el orden:
 > Empresa → Bus → Asiento → Viaje → Pasajero → Boleto → Detalle.
@@ -264,23 +327,40 @@ Docker multi-etapa construye assets con Node y ejecuta PHP-FPM + Nginx. Render
 construye la imagen y se conecta a MySQL de Aiven; las variables sensibles se
 configuran en el panel. La guía está en `DEPLOY.md`.
 
-**¿Por qué no hay login?**
-El proyecto original no incluía autenticación ni roles; no se eliminó nada. Se
-puede agregar con Laravel Breeze y un paquete de permisos como siguiente etapa.
+**¿Cómo implementaste el login?**
+El panel usa sesión con `Auth::attempt`, rutas `guest`/`auth`, throttling y
+regeneración de sesión. El usuario demo lo crea `AdminUserSeeder`. La API acepta
+además tokens Bearer para clientes externos. Lo que no existe es un sistema de
+roles/permisos granulares.
+
+**¿Cómo funciona la autenticación de la API?**
+El middleware `api.auth` acepta una sesión web activa o un token Bearer. El token
+se guarda como hash SHA-256 en `api_tokens`; si coincide y no expiró, autentica al
+usuario y actualiza `last_used_at`. Sin credenciales responde `401`.
+
+**¿El frontend consume la API o usa datos quemados?**
+La página `/consulta` usa `fetch` contra `/api/v1/pasajeros?q=` y construye la
+tabla con la respuesta JSON. El dashboard sí es server-rendered con Blade, que es
+el patrón MVC de Laravel.
 
 **¿Qué mejorarías?**
-Autenticación y roles, reportes/PDF, pruebas de carga, despliegue real y backups
-automáticos de la base de datos.
+Roles y permisos, recuperación de contraseña, reportes/PDF, pruebas de carga,
+despliegue real y backups automáticos de la base de datos.
 
 ---
 
 ## 11. Limitaciones (decirlas con honestidad)
 
-- **No hay login ni roles.** Es la carencia principal frente a un sistema real.
+- **Un solo rol (administrador).** No hay permisos granulares ni recuperación de
+  contraseña.
 - **No hay reportes ni impresión de boletos.**
 - **No hay pasarela de pago**; el estado del boleto se registra manualmente.
+- **El frontend es server-rendered con Blade**, no una SPA React/Vue; el consumo
+  de la API se demuestra en `/consulta` con JavaScript modular.
 - **El despliegue en Render/Aiven está preparado pero aún no ejecutado.**
 - **No hay pruebas de carga** ni monitoreo en producción.
+- El token demo es público a propósito para la evaluación; debe rotarse antes de
+  un uso real.
 - La contraseña local de MySQL es la de XAMPP (`root` sin contraseña); en
   producción se usan variables de entorno.
 

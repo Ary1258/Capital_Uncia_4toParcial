@@ -78,3 +78,33 @@ html {
         animation: none;
     }
 }
+
+/* Estados que actualiza JavaScript (API v1 y validación de formularios). */
+[data-api-health][data-state='ok'] {
+    color: #6ee7b7;
+}
+
+[data-api-health][data-state='error'] {
+    color: #fca5a5;
+}
+
+#api-feedback[data-state='loading'] {
+    color: #4f46e5;
+}
+
+#api-feedback[data-state='ok'] {
+    color: #047857;
+}
+
+#api-feedback[data-state='error'] {
+    color: #be123c;
+}
+
+[aria-invalid='true'] {
+    border-color: #f43f5e !important;
+}
+
+button[data-busy='true'] {
+    cursor: progress;
+    opacity: 0.75;
+}

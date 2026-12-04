@@ -67,7 +67,7 @@
                                 <a href="{{ route('viajes.edit', $viaje) }}"
                                    class="font-medium text-indigo-600 hover:text-indigo-800">Editar</a>
                                 <form action="{{ route('viajes.destroy', $viaje) }}" method="POST"
-                                      onsubmit="return confirm('¿Eliminar el viaje {{ $viaje->origen }} - {{ $viaje->destino }}?')">
+                                      data-confirm="¿Eliminar el viaje {{ $viaje->origen }} - {{ $viaje->destino }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-medium text-rose-600 hover:text-rose-800">

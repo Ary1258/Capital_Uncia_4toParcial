@@ -40,7 +40,7 @@
                                 <a href="{{ route('empresas.edit', $empresa) }}"
                                    class="font-medium text-indigo-600 hover:text-indigo-800">Editar</a>
                                 <form action="{{ route('empresas.destroy', $empresa) }}" method="POST"
-                                      onsubmit="return confirm('¿Eliminar la empresa {{ $empresa->nombre_empresa }}?')">
+                                      data-confirm="¿Eliminar la empresa {{ $empresa->nombre_empresa }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-medium text-rose-600 hover:text-rose-800">

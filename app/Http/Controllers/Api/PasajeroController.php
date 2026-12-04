@@ -10,6 +10,8 @@ class PasajeroController extends ResourceController
 {
     protected array $relations = ['detalles'];
 
+    protected array $searchable = ['ci_pasajero', 'nombres', 'apellidos', 'telefono', 'procedencia'];
+
     protected function model(): string
     {
         return Pasajero::class;

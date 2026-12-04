@@ -18,7 +18,10 @@ services:
         sync: false
       - key: APP_URL
         sync: false
-      - key: APP_LOCALE
+
+      # Token Bearer de demostración (AdminUserSeeder). Rótalo antes de un uso real.
+      - key: API_DEMO_TOKEN
+        sync: false      - key: APP_LOCALE
         value: es
       - key: APP_FALLBACK_LOCALE
         value: es

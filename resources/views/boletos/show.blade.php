@@ -109,7 +109,7 @@
                                 <a href="{{ route('detalle-boletos.edit', $detalle) }}"
                                    class="font-medium text-indigo-600 hover:text-indigo-800">Editar</a>
                                 <form action="{{ route('detalle-boletos.destroy', $detalle) }}" method="POST"
-                                      onsubmit="return confirm('¿Quitar este pasajero del boleto?')">
+                                      data-confirm="¿Quitar este pasajero del boleto?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-medium text-rose-600 hover:text-rose-800">

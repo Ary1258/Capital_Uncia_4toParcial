@@ -19,15 +19,15 @@ Docker multi-etapa y despliegue gratuito en Render.
 | Controladores web | CRUD completo de `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos` y `detalle-boletos` + dashboard |
 | Rutas web | `/` dashboard; `Route::resource(...)` para los 7 módulos |
 | Vistas | Layout compartido con Tailwind/Vite, dashboard y vistas index/create/edit (más `boletos.show`) |
-| Autenticación / roles | **No existen** en el proyecto: no hay rutas `login`, controladores de auth, middleware de roles, ni migraciones/seeders de permisos |
+| Autenticación / roles | Implementada: sesión web (`LoginController`) + tokens Bearer SHA-256 para la API. Un solo rol administrador |
 | `.sql` | No existía. Se generó `database/schema/capital_uncia.sql` desde MySQL local |
 | Migraciones del dominio | No existían. Se crearon 7 migraciones idempotentes (ver nota) |
 | Git | El directorio no era un repositorio Git |
 | Docker | Docker no está instalado en esta máquina; el build se validará en Render |
 
-> **Importante:** el sistema actual **no tiene login ni roles**. No se eliminó nada,
-> simplemente no estaban implementados. Si los necesitas, se puede añadir Laravel
-> Breeze + un paquete de roles (spatie/laravel-permission) como siguiente etapa.
+> **Nota:** el usuario administrador y el token demo se crean con
+> `AdminUserSeeder` (idempotente), que el entrypoint ejecuta en cada arranque.
+> Las credenciales demo están en `README.md`; cámbialas en producción.
 
 ### Migraciones idempotentes
 
@@ -38,6 +38,8 @@ Las 7 migraciones nuevas (`database/migrations/2026_01_01_*.php`) empiezan con
 - Si arrancas con una BD vacía, crean el esquema completo.
 
 El entrypoint ejecuta `php artisan migrate --force` en cada arranque; es seguro en ambos casos.
+Además ejecuta `php artisan db:seed --class=AdminUserSeeder`, que crea el usuario
+demo y el token de la API solo si no existen.
 
 ### Dump y datos de demostración
 
@@ -71,14 +73,25 @@ Todas las rutas van bajo `/api/v1`, con `throttle:60,1` (60 req/min por IP) y no
 `api.v1.*` para no chocar con las rutas Blade (`route('pasajeros.index')` sigue
 apuntando al CRUD web).
 
+**Autenticación:** `/api/v1/salud` es pública (healthcheck de Render). El resto
+usa el middleware `api.auth`, que acepta:
+
+1. La cookie de sesión del panel (fetch del mismo origen).
+2. `Authorization: Bearer <token>` para Postman/curl/apps.
+
+El token se guarda como hash SHA-256 en `api_tokens`. Se emite con
+`php artisan api:token admin@capitaluncia.test --name="Postman"` y solo se
+muestra una vez. Sin credenciales, la API responde `401` con
+`WWW-Authenticate: Bearer`.
+
 | Método | Ruta | Descripción | Códigos |
 |---|---|---|---|
-| GET | `/api/v1/salud` | Ping real a MySQL (`SELECT 1`) | 200 / 503 |
-| GET | `/api/v1/{recurso}` | Listado paginado (`?page=1&per_page=15`) | 200, 400, 429 |
-| GET | `/api/v1/{recurso}/{id}` | Detalle | 200, 404 |
-| POST | `/api/v1/{recurso}` | Crear | 201, 422 |
-| PUT/PATCH | `/api/v1/{recurso}/{id}` | Actualizar | 200, 404, 422 |
-| DELETE | `/api/v1/{recurso}/{id}` | Eliminar | 204, 404 |
+| GET | `/api/v1/salud` | Ping real a MySQL (`SELECT 1`), público | 200 / 503 |
+| GET | `/api/v1/{recurso}` | Listado paginado y búsqueda `?q=` | 200, 400, 401, 429 |
+| GET | `/api/v1/{recurso}/{id}` | Detalle | 200, 401, 404 |
+| POST | `/api/v1/{recurso}` | Crear | 201, 401, 422 |
+| PUT/PATCH | `/api/v1/{recurso}/{id}` | Actualizar | 200, 401, 404, 422 |
+| DELETE | `/api/v1/{recurso}/{id}` | Eliminar | 204, 401, 404 |
 
 Recursos: `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos`,
 `detalle-boletos`.
@@ -88,24 +101,37 @@ Respuesta de listado:
 ```json
 {
   "data": [ ... ],
-  "meta": { "current_page": 1, "per_page": 15, "last_page": 1, "total": 0 },
+  "meta": { "current_page": 1, "per_page": 15, "last_page": 1, "total": 0, "query": "" },
   "links": { "first": "...", "prev": null, "next": null, "last": "..." }
 }
 ```
 
-`per_page` fuera de 1–100 devuelve `400`. Errores de validación devuelven `422`
-con `message` y `errors`. Cualquier excepción en `/api/*` se renderiza como JSON
-(configurado con `shouldRenderJsonWhen` en `bootstrap/app.php`).
+`per_page` fuera de 1–100 devuelve `400`. `q` busca en las columnas relevantes de
+cada recurso (por ejemplo, en pasajeros: CI, nombres, apellidos, teléfono y
+procedencia). Errores de validación devuelven `422` con `message` y `errors`.
+Cualquier excepción en `/api/*` se renderiza como JSON (configurado con
+`shouldRenderJsonWhen` en `bootstrap/app.php`).
 
 Ejemplos:
 
 ```powershell
+# Público
 curl.exe -i https://TU-SERVICIO.onrender.com/api/v1/salud
-curl.exe -i https://TU-SERVICIO.onrender.com/api/v1/pasajeros
+
+# Token + búsqueda
+curl.exe -i -H "Accept: application/json" `
+  -H "Authorization: Bearer $env:API_DEMO_TOKEN" `
+  "https://TU-SERVICIO.onrender.com/api/v1/pasajeros?q=Ana"
+
+# Crear
 curl.exe -i -X POST https://TU-SERVICIO.onrender.com/api/v1/pasajeros `
   -H "Content-Type: application/json" -H "Accept: application/json" `
+  -H "Authorization: Bearer $env:API_DEMO_TOKEN" `
   -d '{\"ci_pasajero\":\"12345678\",\"nombres\":\"Ana\",\"apellidos\":\"Perez\"}'
 ```
+
+Para Postman, importa `docs/postman/CapitalUncia.postman_collection.json` y el
+environment de producción (`docs/postman/CapitalUncia.produccion.postman_environment.json`).
 
 ---
 
@@ -126,6 +152,13 @@ curl.exe -i -X POST https://TU-SERVICIO.onrender.com/api/v1/pasajeros `
    sin pérdida de sesión al reiniciar el contenedor), `SESSION_SECURE_COOKIE=true`
    y `SESSION_SAME_SITE=lax`. `CACHE_STORE=file` porque Render no persiste disco,
    pero el rate limiter solo necesita cache efímera. `QUEUE_CONNECTION=sync`.
+4. **Login web:** `LoginController` con `Auth::attempt`, regeneración de sesión,
+   `throttle:10,1` y logout que invalida la sesión y el token CSRF.
+5. **Tokens de API:** tabla `api_tokens`, hash SHA-256, middleware `api.auth`
+   (Bearer o sesión). El token demo se define con `API_DEMO_TOKEN` y se crea en
+   `AdminUserSeeder`; en producción se rota con `php artisan api:token ...`.
+6. **Cabeceras de la API:** `401` incluye `WWW-Authenticate: Bearer`; el
+   healthcheck `/api/v1/salud` queda público.
 
 ---
 
@@ -260,16 +293,19 @@ Si el nombre `capital-uncia` ya está ocupado, Render pedirá otro nombre; actua
 
 ## Fase 7 — Verificación en producción
 
-1. **Web:** abre `https://TU-SERVICIO.onrender.com/` → debe cargar el dashboard con
-   estilos. Recorre los módulos Pasajeros, Empresas, Buses, Asientos, Viajes, Boletos
-   y Detalle. (No hay login todavía; si se añade auth, valida login/logout y cookies
-   `Secure` en DevTools → Application → Cookies.)
+1. **Web:** abre `https://TU-SERVICIO.onrender.com/` → debe redirigir a `/login`.
+   Inicia sesión con el usuario demo y recorre los módulos Pasajeros, Empresas,
+   Buses, Asientos, Viajes, Boletos y Detalle. Verifica cookies `Secure` en
+   DevTools → Application → Cookies y el logout.
 2. **Salud:** `curl.exe -i https://TU-SERVICIO.onrender.com/api/v1/salud`
    debe devolver `200` y `{"status":"ok","database":"connected"}`.
-3. **Datos:** `GET /api/v1/pasajeros`, `GET /api/v1/empresas`, etc.
-4. **Cabeceras:** en DevTools → Network → Response Headers deben aparecer
+3. **Datos:** `GET /api/v1/pasajeros` con `Authorization: Bearer <token>`; sin
+   token debe devolver `401`. Ejecuta la colección Postman.
+4. **Consulta API:** abre `/consulta`, busca un pasajero y confirma que la tabla
+   se llena con la respuesta JSON.
+5. **Cabeceras:** en DevTools → Network → Response Headers deben aparecer
    `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y, en HTTPS, HSTS.
-5. **Rate limit:** más de 60 peticiones en un minuto a `/api/v1/*` devuelve `429`.
+6. **Rate limit:** más de 60 peticiones en un minuto a `/api/v1/*` devuelve `429`.
 
 ### Errores frecuentes
 

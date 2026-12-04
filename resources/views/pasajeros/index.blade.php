@@ -42,7 +42,7 @@
                                 <a href="{{ route('pasajeros.edit', $pasajero->ci_pasajero) }}"
                                    class="font-medium text-indigo-600 hover:text-indigo-800">Editar</a>
                                 <form action="{{ route('pasajeros.destroy', $pasajero->ci_pasajero) }}" method="POST"
-                                      onsubmit="return confirm('¿Eliminar al pasajero {{ $pasajero->nombres }}?')">
+                                      data-confirm="¿Eliminar al pasajero {{ $pasajero->nombres }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-medium text-rose-600 hover:text-rose-800">

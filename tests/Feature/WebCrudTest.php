@@ -8,6 +8,7 @@ use App\Models\Bus;
 use App\Models\DetalleBoleto;
 use App\Models\Empresa;
 use App\Models\Pasajero;
+use App\Models\User;
 use App\Models\Viaje;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -15,6 +16,13 @@ use Tests\TestCase;
 class WebCrudTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create());
+    }
 
     public function test_full_business_flow_through_the_web_modules(): void
     {

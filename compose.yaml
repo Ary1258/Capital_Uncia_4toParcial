@@ -23,6 +23,7 @@ services:
       DB_DATABASE: capital_uncia
       DB_USERNAME: capital
       DB_PASSWORD: capital_secret
+      API_DEMO_TOKEN: "cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f"
       SESSION_DRIVER: cookie
       SESSION_SECURE_COOKIE: "false"
       SESSION_SAME_SITE: lax

@@ -10,6 +10,8 @@ class BoletoController extends ResourceController
 {
     protected array $relations = ['viaje'];
 
+    protected array $searchable = ['nro_control', 'estado'];
+
     protected function model(): string
     {
         return Boleto::class;
