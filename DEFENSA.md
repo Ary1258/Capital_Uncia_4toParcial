@@ -30,7 +30,7 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 | JavaScript modular + fetch | ✅ Implementado | Módulos ES, validación y confirmaciones |
 | Framework frontend | ✅ Vue 3 + Vue Router | Isla en `/consulta#/` con componentes, rutas y estado reactivo |
 | Colección Postman | ✅ Incluida | `docs/postman/` (colección + 2 environments) |
-| Pruebas automatizadas | ✅ 18 pruebas / 102 aserciones | `php artisan test` |
+| Pruebas automatizadas | ✅ 21 pruebas / 110 aserciones | `php artisan test` |
 | Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
 | Docker + Nginx | ✅ Configurado | `Dockerfile`, `docker/`, `compose.yaml` |
 | Despliegue en Render + Aiven | ⏳ Preparado, no ejecutado | `render.yaml`, `DEPLOY.md` |
@@ -264,13 +264,15 @@ variable para encadenar GET → PUT → DELETE.
 php artisan test
 ```
 
-Resultado actual: **18 pruebas, 102 aserciones, todas pasan.**
+Resultado actual: **21 pruebas, 110 aserciones, todas pasan.**
 
 Cubren:
 
 - Salud de la API contra la base de datos.
 - Listado paginado y búsqueda `q` (incluye acentos).
-- `401` sin credenciales y flujo CRUD completo de pasajeros vía API.
+- `401` sin credenciales, token inválido y flujo CRUD completo de pasajeros vía API.
+- Sesión web autenticada consumiendo la API (mismo middleware).
+- Página `/consulta` con el punto de montaje de Vue.
 - Validación `422` y recurso inexistente `404`.
 - Login correcto, contraseña inválida, logout e invitados redirigidos.
 - Flujo web completo: empresa → bus → asiento → viaje → pasajero → boleto → detalle.

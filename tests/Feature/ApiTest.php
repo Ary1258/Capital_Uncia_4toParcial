@@ -34,6 +34,21 @@ class ApiTest extends TestCase
             ->assertJsonPath('message', 'No autenticado. Envía Authorization: Bearer <token> o inicia sesión en el panel.');
     }
 
+    public function test_api_accepts_an_authenticated_web_session(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->getJson('/api/v1/pasajeros')
+            ->assertOk()
+            ->assertJsonStructure(['data', 'meta', 'links']);
+    }
+
+    public function test_invalid_bearer_token_is_rejected(): void
+    {
+        $this->withToken('cu_token_invalido')
+            ->getJson('/api/v1/pasajeros')
+            ->assertUnauthorized();
+    }
+
     public function test_passengers_index_is_paginated_json(): void
     {
         $this->authenticate();

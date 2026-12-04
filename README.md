@@ -351,11 +351,12 @@ Postman: `GET /api/v1/pasajeros?q=Ana&per_page=10`.
 php artisan test
 ```
 
-Cobertura actual: **18 pruebas / 102 aserciones**.
+Cobertura actual: **21 pruebas / 110 aserciones**.
 
 - CRUD web de los 7 módulos y reglas de negocio.
 - Login, logout, invitados redirigidos y credenciales inválidas.
-- API: salud, 401, listado, búsqueda, CRUD, 422 y 404.
+- API: salud, 401, token inválido, sesión web, listado, búsqueda, CRUD, 422 y 404.
+- Página `/consulta` (punto de montaje Vue) y CRUD web de los 7 módulos.
 - Validación de asientos duplicados y borrado protegido de buses.
 
 También se validó el HTML renderizado con `html-validate` (0 errores) y se revisó responsive en 360/768/1280 px. Ver `DEFENSA.md`.

@@ -26,4 +26,12 @@ class ExampleTest extends TestCase
     {
         $this->get('/pasajeros')->assertOk()->assertSee('Pasajeros');
     }
+
+    public function test_the_api_console_loads_the_vue_mount_point(): void
+    {
+        $this->get('/consulta')
+            ->assertOk()
+            ->assertSee('id="consulta-app"', false)
+            ->assertSee('data-endpoint', false);
+    }
 }
