@@ -1,8 +1,8 @@
 # Capital Uncia
 
-Sistema web de venta de pasajes de buses: administra empresas, flota, asientos, viajes, pasajeros, boletos y el detalle de cada venta. Incluye panel web (Blade + Tailwind), autenticación por sesión, API REST versionada con tokens, pruebas automatizadas y despliegue con Docker + Nginx en Render usando MySQL de Aiven.
+Sistema web de venta de pasajes de buses: administra empresas, flota, asientos, viajes, pasajeros, boletos y el detalle de cada venta. Incluye panel web (Blade + Tailwind), una isla **Vue 3** para consultar la API, autenticación por sesión, API REST versionada con tokens, pruebas automatizadas y despliegue con Docker + Nginx en Render usando MySQL de Aiven.
 
-> Proyecto académico. La lógica de negocio se mantuvo sobre el modelo original de 7 tablas y se amplió con autenticación, API v1, interfaz responsive, JavaScript modular y contenedores.
+> Proyecto académico. La lógica de negocio se mantuvo sobre el modelo original de 7 tablas y se amplió con autenticación, API v1, interfaz responsive, JavaScript modular, Vue 3 y contenedores.
 
 ---
 
@@ -47,7 +47,7 @@ El usuario y el token los crea `AdminUserSeeder` de forma idempotente. En produc
 - CRUD completo de **empresas, buses, asientos, viajes, pasajeros, boletos y detalle de boletos**.
 - Vista de detalle del boleto con sus pasajeros/asientos.
 - Reglas de integridad: no eliminar buses con viajes, no repetir asiento en un viaje, no borrar pasajeros con boletos.
-- Búsqueda en vivo de pasajeros contra la propia API con `fetch`.
+- Búsqueda en vivo de pasajeros con **Vue 3** contra la propia API (`fetch`, estado reactivo y rutas hash).
 - Interfaz responsive (Flex/Grid), HTML5 semántico, foco visible, `prefers-reduced-motion`.
 - Mensajes de éxito/error con `role="status"` / `role="alert"` y validación en cliente + servidor.
 
@@ -73,7 +73,7 @@ El usuario y el token los crea `AdminUserSeeder` de forma idempotente. En produc
 |---|---|
 | Backend | PHP 8.2, Laravel 12 (MVC, Eloquent, validación, middleware) |
 | Base de datos | MySQL 8 / MariaDB (local y Aiven) |
-| Frontend | Blade, Tailwind CSS 4, JavaScript ES modules, Vite 7 |
+| Frontend | Blade, Tailwind CSS 4, Vue 3 + Vue Router, JavaScript ES modules, Vite 7 |
 | Autenticación | Sesión web + tokens personales SHA-256 |
 | Pruebas | PHPUnit / Laravel Testing (SQLite en memoria) |
 | Servidor | Nginx + PHP-FPM (Docker), Apache/XAMPP en local |
@@ -318,18 +318,30 @@ Environments: `docs/postman/CapitalUncia.local.postman_environment.json` y `...p
 
 ## JavaScript del frontend
 
-Código modular en `resources/js/`:
+El panel principal es server-rendered con Blade. La página **Consulta API**
+(`/consulta`) es una **isla Vue 3** con componentes, rutas hash y estado reactivo
+que consume la API real; no usa datos quemados.
 
-| Archivo | Responsabilidad |
-|---|---|
-| `app.js` | Punto de entrada; inicializa los módulos |
-| `lib/http.js` | Cliente `fetch` con CSRF, cookies de sesión y `ApiError` |
-| `modules/api-search.js` | Búsqueda en vivo de pasajeros (`GET /api/v1/pasajeros?q=`), debounce, `AbortController` y tabla segura con `textContent` |
-| `modules/api-health.js` | Consulta `/api/v1/salud` y actualiza el indicador del panel |
-| `modules/form-validation.js` | Validación progresiva con `checkValidity`/`reportValidity`, `aria-invalid` y mensajes accesibles |
-| `modules/confirm-actions.js` | Confirmación de acciones destructivas con `data-confirm` (sin JavaScript inline) |
+```text
+resources/js/
+  app.js                     Punto de entrada global (salud, validación, confirmaciones)
+  lib/http.js                Cliente fetch con CSRF, cookies y ApiError
+  modules/api-health.js      Indicador de /api/v1/salud en el layout
+  modules/form-validation.js Validación progresiva y aria-invalid
+  modules/confirm-actions.js Confirmaciones con data-confirm
+  vue/main.js                Monta la isla Vue en #consulta-app
+  vue/router.js              Rutas hash: #/ (buscador) y #/endpoints
+  vue/ConsultaApp.vue        Layout de la isla + navegación + estado de la API
+  vue/components/            SearchForm, PassengerTable, ApiHealthBadge
+  vue/views/                 BuscadorView (fetch reactivo) y EndpointsView
+```
 
-La página **Consulta API** (`/consulta`) demuestra el consumo real de la API: no usa datos quemados y pinta la respuesta JSON sin recargar.
+`BuscadorView` usa `ref`/`computed`/`watch`, debounce de 350 ms, `AbortController`
+y el cliente compartido `lib/http.js`. La tabla se renderiza con interpolación de
+Vue (escapada automática), nunca con `innerHTML`.
+
+La búsqueda se puede probar en `/consulta` (con sesión iniciada) o con token en
+Postman: `GET /api/v1/pasajeros?q=Ana&per_page=10`.
 
 ---
 
@@ -404,7 +416,8 @@ docker/                        nginx, php.ini, entrypoint
 docs/postman/                  colección y environments
 resources/
   css/app.css                  Tailwind + estados JS
-  js/                          módulos fetch/validación/confirmación
+  js/                          app.js, lib/http.js y módulos de UI
+  js/vue/                      isla Vue 3 (componentes, rutas, vistas)
   views/                       layout, dashboard, CRUDs, auth, api-demo
 routes/
   web.php                      login + panel + CRUDs
@@ -426,7 +439,7 @@ DEPLOY.md  DEFENSA.md  README.md
 ## Limitaciones y siguientes pasos
 
 - Un solo rol (administrador); no hay permisos granulares ni recuperación de contraseña.
-- El frontend es server-rendered con Blade (no SPA React/Vue); el consumo de la API se demuestra en `/consulta`.
+- El panel principal es server-rendered con Blade; `/consulta` demuestra una isla Vue 3 con componentes, estado y rutas, no una SPA completa.
 - El token demo es público a propósito para la evaluación; rótalo antes de un uso real.
 - El despliegue público requiere las credenciales de Aiven y la URL del repositorio GitHub.
 

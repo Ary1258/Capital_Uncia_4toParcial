@@ -27,7 +27,8 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 | Seguridad básica | ✅ Implementada | Cabeceras, CSRF, HTTPS en producción, cookies seguras |
 | Login y sesión | ✅ Implementado | `LoginController`, usuario demo, rutas `guest`/`auth` |
 | Autenticación de la API | ✅ Implementada | Bearer token SHA-256 o sesión web |
-| JavaScript modular + fetch | ✅ Implementado | `/consulta`, búsqueda en vivo, validación y confirmaciones |
+| JavaScript modular + fetch | ✅ Implementado | Módulos ES, validación y confirmaciones |
+| Framework frontend | ✅ Vue 3 + Vue Router | Isla en `/consulta#/` con componentes, rutas y estado reactivo |
 | Colección Postman | ✅ Incluida | `docs/postman/` (colección + 2 environments) |
 | Pruebas automatizadas | ✅ 18 pruebas / 102 aserciones | `php artisan test` |
 | Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
@@ -46,7 +47,7 @@ producción.
 
 - **Backend:** PHP 8.2, Laravel 12 (MVC, Eloquent ORM, validación, middleware).
 - **Base de datos:** MySQL/MariaDB. En producción: MySQL de Aiven.
-- **Frontend:** Blade + Tailwind CSS 4 + Vite.
+- **Frontend:** Blade + Tailwind CSS 4 + **Vue 3 + Vue Router** (isla en `/consulta`) + Vite 7.
 - **Pruebas:** PHPUnit / Laravel Testing.
 - **Despliegue:** Docker multi-etapa (Node + PHP-FPM) + Nginx + Render.
 - **Control de versiones:** Git (5+ commits locales).
@@ -68,8 +69,8 @@ producción.
 - **Mensajes** con `role="status"` (éxito) y `role="alert"` (error).
 - `lang="es"`, `meta description` y `theme-color`.
 
-Se renderizaron **23 páginas** (listados, formularios, detalle y dashboard) y se
-validaron con `html-validate` usando `.htmlvalidate.json`: **0 errores**.
+Se renderizaron y validaron con `html-validate` las 23 páginas del panel, más el
+login y `/consulta` (incluida su versión montada con Vue): **0 errores**.
 
 ```powershell
 npx --yes html-validate --config .htmlvalidate.json "ruta/a/html/*.html"
@@ -104,24 +105,32 @@ semánticas de HTML5 permanece activo.
 - **Lighthouse** en dashboard y formulario: **Accessibility 100,
   Best Practices 100, SEO 100**.
 
-### JavaScript modular y consumo de la API
+### JavaScript modular, Vue 3 y consumo de la API
 
-El frontend es Blade renderizado en servidor, pero la interactividad está en
-módulos ES reales (sin JavaScript inline), empaquetados con Vite:
+El panel es Blade renderizado en servidor, pero la interactividad está en módulos
+ES reales (sin JavaScript inline) y la página `/consulta` es una **isla Vue 3**
+con componentes, rutas y estado reactivo. Todo se empaqueta con Vite:
 
 | Archivo | Qué demuestra |
 |---|---|
-| `resources/js/app.js` | Punto de entrada e inicialización de módulos |
+| `resources/js/app.js` | Punto de entrada e inicialización de módulos globales |
 | `resources/js/lib/http.js` | Cliente `fetch` con CSRF, cookies de sesión y errores tipados |
-| `resources/js/modules/api-search.js` | Búsqueda en vivo con `GET /api/v1/pasajeros?q=`, debounce y `AbortController` |
 | `resources/js/modules/api-health.js` | Consulta `/api/v1/salud` y pinta el estado de la API |
 | `resources/js/modules/form-validation.js` | Validación progresiva (`checkValidity`/`reportValidity`) y `aria-invalid` |
 | `resources/js/modules/confirm-actions.js` | Confirmación accesible de acciones destructivas con `data-confirm` |
+| `resources/js/vue/main.js` | Monta la isla Vue en `#consulta-app` |
+| `resources/js/vue/router.js` | Rutas hash `#/` (buscador) y `#/endpoints` |
+| `resources/js/vue/components/` | `SearchForm`, `PassengerTable` y `ApiHealthBadge` (props/emits) |
+| `resources/js/vue/views/BuscadorView.vue` | `ref`/`computed`/`watch`, debounce, `AbortController` y fetch a la API |
 
 La página **`/consulta`** es la prueba de que no hay datos quemados: el usuario
-escribe y la tabla se construye con la respuesta JSON de la API, usando
-`textContent` (sin `innerHTML` con datos externos) y cancelando peticiones
-anteriores. El mismo endpoint responde a un token Bearer en Postman.
+escribe y `BuscadorView` llama a `GET /api/v1/pasajeros?q=`, guarda la respuesta
+en estado reactivo y renderiza la tabla con interpolación de Vue (escapada
+automática, sin `innerHTML`). También demuestra navegación entre vistas con Vue
+Router. El mismo endpoint responde a un token Bearer en Postman.
+
+Verificado en navegador: login, búsqueda de “Ana” (1 resultado), cambio de ruta a
+`#/endpoints`, indicador de salud en “API v1 conectada” y **0 errores de consola**.
 
 ---
 
@@ -284,12 +293,14 @@ Cubren:
 7. **Detalle de boletos**: asignar pasajero y asiento; intentar repetir asiento
    para demostrar la validación.
 8. **Consulta API** (`/consulta`): buscar “Ana” y mostrar que la tabla se pinta
-   con `fetch` contra `/api/v1/pasajeros?q=`, sin recargar.
+   con la isla Vue 3 contra `/api/v1/pasajeros?q=`; cambiar a la pestaña
+   `Endpoints` y mostrar el estado “API v1 conectada”.
 9. **API + Postman**: abrir `/api/v1/salud`, ejecutar la colección (200/201/204)
    y mostrar el `401` sin token en la pestaña Seguridad.
 10. **Pruebas**: ejecutar `php artisan test` y mostrar el resultado.
 11. **Código**: mostrar `routes/web.php`, `routes/api.php`, un controlador, el
-    middleware `AuthenticateApi` y `resources/js/modules/api-search.js`.
+    middleware `AuthenticateApi`, `resources/js/lib/http.js` y
+    `resources/js/vue/views/BuscadorView.vue`.
 
 > Si el inge pide crear datos en vivo, respeta el orden:
 > Empresa → Bus → Asiento → Viaje → Pasajero → Boleto → Detalle.
@@ -339,9 +350,9 @@ se guarda como hash SHA-256 en `api_tokens`; si coincide y no expiró, autentica
 usuario y actualiza `last_used_at`. Sin credenciales responde `401`.
 
 **¿El frontend consume la API o usa datos quemados?**
-La página `/consulta` usa `fetch` contra `/api/v1/pasajeros?q=` y construye la
-tabla con la respuesta JSON. El dashboard sí es server-rendered con Blade, que es
-el patrón MVC de Laravel.
+La página `/consulta` es una isla Vue 3 que usa `fetch` contra
+`/api/v1/pasajeros?q=`, guarda la respuesta en estado reactivo y pinta la tabla.
+El dashboard sí es server-rendered con Blade, que es el patrón MVC de Laravel.
 
 **¿Qué mejorarías?**
 Roles y permisos, recuperación de contraseña, reportes/PDF, pruebas de carga,
@@ -355,8 +366,8 @@ despliegue real y backups automáticos de la base de datos.
   contraseña.
 - **No hay reportes ni impresión de boletos.**
 - **No hay pasarela de pago**; el estado del boleto se registra manualmente.
-- **El frontend es server-rendered con Blade**, no una SPA React/Vue; el consumo
-  de la API se demuestra en `/consulta` con JavaScript modular.
+- **El panel principal es server-rendered con Blade**; `/consulta` demuestra una
+  isla Vue 3 con componentes, estado y rutas, no una SPA completa.
 - **El despliegue en Render/Aiven está preparado pero aún no ejecutado.**
 - **No hay pruebas de carga** ni monitoreo en producción.
 - El token demo es público a propósito para la evaluación; debe rotarse antes de
