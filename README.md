@@ -50,6 +50,7 @@ El usuario y el token los crea `AdminUserSeeder` de forma idempotente. En produc
 - Reglas de integridad: no eliminar buses con viajes, no repetir asiento en un viaje, no borrar pasajeros con boletos.
 - Búsqueda en vivo de pasajeros con **Vue 3** contra la propia API (`fetch`, estado reactivo y rutas hash).
 - Interfaz responsive (Flex/Grid), HTML5 semántico, foco visible, `prefers-reduced-motion`.
+- Galería **Nuestra flota** y fondos con imágenes de referencia de Transporte Capital Uncia (créditos en `docs/IMAGENES.md`).
 - Mensajes de éxito/error con `role="status"` / `role="alert"` y validación en cliente + servidor.
 
 ### API REST v1
@@ -416,6 +417,8 @@ database/
   schema/capital_uncia.sql     DDL + datos demo para Aiven
 docker/                        nginx, php.ini, entrypoint
 docs/postman/                  colección y environments
+docs/IMAGENES.md               créditos y origen de las fotos
+public/images/transporte/      fotos de la flota usadas en login y panel
 resources/
   css/app.css                  Tailwind + estados JS
   js/                          app.js, lib/http.js y módulos de UI

@@ -6,6 +6,10 @@
 
 @section('content')
     <div class="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-8 text-white shadow-xl shadow-slate-900/10 sm:px-8 sm:py-10">
+        <img src="{{ asset('images/transporte/capital-uncia-bus-3.jpg') }}"
+             alt="Bus interprovincial de Transporte Capital Uncia"
+             class="absolute inset-0 h-full w-full object-cover" loading="eager" decoding="async">
+        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-slate-950/45"></div>
         <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-indigo-500/30 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute right-1/4 top-1/2 hidden h-40 w-40 rounded-full border border-white/10 lg:block"></div>
@@ -277,4 +281,56 @@
             </a>
         </div>
     </div>
+    <section aria-labelledby="flota-titulo" class="mt-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h2 id="flota-titulo" class="text-lg font-bold text-slate-900">Nuestra flota</h2>
+                <p class="text-xs text-slate-500">Imágenes de referencia de Transporte Capital Uncia en la terminal de buses.</p>
+            </div>
+            <span class="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-700 ring-1 ring-inset ring-indigo-100">
+                Transporte Capital Uncia
+            </span>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <figure class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="{{ asset('images/transporte/capital-uncia-bus-1.jpg') }}"
+                         alt="Bus de Transporte Capital Uncia en la terminal"
+                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                         loading="lazy" decoding="async">
+                </div>
+                <figcaption class="p-4">
+                    <p class="text-sm font-bold text-slate-900">Flota interprovincial</p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500">Unidades que conectan las rutas de Uncia, Cochabamba y Llallagua.</p>
+                </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="{{ asset('images/transporte/capital-uncia-bus-2.jpg') }}"
+                         alt="Unidad de la flota de Capital Uncia"
+                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                         loading="lazy" decoding="async">
+                </div>
+                <figcaption class="p-4">
+                    <p class="text-sm font-bold text-slate-900">Servicio de larga distancia</p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500">Transporte de pasajeros con salidas desde la terminal de buses.</p>
+                </figcaption>
+            </figure>
+
+            <figure class="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm sm:col-span-2 lg:col-span-1">
+                <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="{{ asset('images/transporte/capital-uncia-bus-3.jpg') }}"
+                         alt="Bus interprovincial de Capital Uncia"
+                         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                         loading="lazy" decoding="async">
+                </div>
+                <figcaption class="p-4">
+                    <p class="text-sm font-bold text-slate-900">Conexión regional</p>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500">Cobertura hacia Sucre y Oruro desde las oficinas de la empresa.</p>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
 @endsection

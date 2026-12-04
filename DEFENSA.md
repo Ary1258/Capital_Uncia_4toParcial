@@ -99,6 +99,9 @@ semánticas de HTML5 permanece activo.
 
 - Identidad visual: sidebar `slate-950`, acento índigo→sky y fondo con
   degradados.
+- Fotografías de la flota de **Transporte Capital Uncia** en el login y en la
+  galería “Nuestra flota”, con `alt` descriptivo, `loading="lazy"` en la galería
+  y créditos en `docs/IMAGENES.md`.
 - Componentes homogéneos: tarjetas, pills de estado, botones, tablas,
   breadcrumb, mensajes y paginación.
 - Paginación propia en español: "Mostrando 1 a 15 de 110 registros".
@@ -285,8 +288,8 @@ Cubren:
 
 1. **Login** (`/login`): entrar con usuario `Ary1258` y contraseña `password`;
    señalar que sin sesión cualquier ruta del panel redirige al login.
-2. **Dashboard** (`/`): métricas, próximos viajes, últimas ventas, recaudación y
-   el indicador de salud de la API.
+2. **Dashboard** (`/`): métricas, próximos viajes, últimas ventas, recaudación,
+   la galería “Nuestra flota” y el indicador de salud de la API.
 3. **Pasajeros**: listado; abrir “Nuevo pasajero” y mostrar la validación en
    cliente (dejar un campo vacío) y la validación del servidor.
 4. **Empresas → Buses → Asientos**: mostrar relaciones y validaciones.

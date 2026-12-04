@@ -98,6 +98,11 @@
         </section>
 
         <aside class="relative hidden overflow-hidden bg-slate-900 lg:flex lg:flex-col lg:justify-between" aria-label="Información del sistema">
+            <img src="{{ asset('images/transporte/capital-uncia-bus-1.jpg') }}"
+                 alt="Bus de Transporte Capital Uncia en la terminal"
+                 class="absolute inset-0 h-full w-full object-cover" loading="eager" decoding="async">
+            <div aria-hidden="true" class="absolute inset-0 bg-slate-950/55"></div>
+            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/80 to-slate-900/20"></div>
             <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-indigo-500/30 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl"></div>
 
@@ -109,6 +114,11 @@
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-300">
                     Gestiona la flota, programa viajes y controla la venta de boletos con una
                     interfaz clara y una API REST versionada.
+                </p>
+
+                <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-inset ring-white/15">
+                    <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                    Uncia · Cochabamba · Llallagua · Sucre · Oruro
                 </p>
 
                 <ul class="mt-8 space-y-3 text-sm text-slate-300">
@@ -127,9 +137,12 @@
                 </ul>
             </div>
 
-            <p class="relative px-12 pb-12 text-xs text-slate-500">
-                Laravel {{ Illuminate\Foundation\Application::VERSION }} · PHP {{ PHP_VERSION }}
-            </p>
+            <div class="relative px-12 pb-12">
+                <p class="text-xs font-semibold text-white/90">Transporte Capital Uncia · Terminal de buses</p>
+                <p class="mt-1 text-xs text-slate-400">
+                    Laravel {{ Illuminate\Foundation\Application::VERSION }} · PHP {{ PHP_VERSION }}
+                </p>
+            </div>
         </aside>
     </main>
 </body>
