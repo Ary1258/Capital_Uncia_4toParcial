@@ -18,7 +18,7 @@
             <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <tr>
                     <th scope="col" class="px-4 py-3">Empresa</th>
-                    <th scope="col" class="px-4 py-3">Oficina</th>
+                    <th scope="col" class="px-4 py-3">Oficinas</th>
                     <th scope="col" class="px-4 py-3">Teléfono</th>
                     <th scope="col" class="px-4 py-3">Buses</th>
                     <th scope="col" class="px-4 py-3 text-right">Acciones</th>
@@ -28,7 +28,22 @@
                 @forelse ($empresas as $empresa)
                     <tr class="hover:bg-slate-50">
                         <td class="px-4 py-3 font-medium text-slate-800">{{ $empresa->nombre_empresa }}</td>
-                        <td class="px-4 py-3">{{ $empresa->oficina }}</td>
+                        <td class="px-4 py-3">
+                            @if ($empresa->oficinas->isEmpty())
+                                <span class="text-slate-400">Sin oficinas</span>
+                            @else
+                                <ul class="flex flex-wrap gap-1.5">
+                                    @foreach ($empresa->oficinas as $oficina)
+                                        <li class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200">
+                                            {{ $oficina->ciudad }}
+                                            @if ($oficina->direccion)
+                                                <span class="sr-only"> — {{ $oficina->direccion }}</span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </td>
                         <td class="px-4 py-3">{{ $empresa->telefono ?? '—' }}</td>
                         <td class="px-4 py-3">
                             <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">

@@ -48,7 +48,7 @@ CREATE TABLE `bus` (
   CONSTRAINT `fk_bus_empresa` FOREIGN KEY (`id_empresa`) REFERENCES `empresa` (`id_empresa`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-INSERT INTO `bus` VALUES ('ABC-123','Capital Uncia S.R.L.','Ejecutivo',40,1),('POT-456','Capital Uncia S.R.L.','Semi Cama',40,1),('SUR-789','Capital Uncia S.R.L.','Doble Piso',30,1);
+INSERT INTO `bus` VALUES ('ABC-123','Juan Carlos Mamani','Ejecutivo',40,1),('POT-456','María Elena Quispe','Semi Cama',40,1),('SUR-789','Pedro Flores Condori','Doble Piso',30,1);
 DROP TABLE IF EXISTS `detalle_boleto`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -77,12 +77,26 @@ DROP TABLE IF EXISTS `empresa`;
 CREATE TABLE `empresa` (
   `id_empresa` int(11) NOT NULL AUTO_INCREMENT,
   `nombre_empresa` varchar(100) NOT NULL,
-  `oficina` varchar(150) NOT NULL,
   `telefono` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id_empresa`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-INSERT INTO `empresa` VALUES (1,'Capital Uncia','Uncia, Cochabamba, Llallagua, Sucre y Oruro','71234567');
+INSERT INTO `empresa` VALUES (1,'Capital Uncia','71234567');
+DROP TABLE IF EXISTS `oficina`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `oficina` (
+  `id_oficina` int(11) NOT NULL AUTO_INCREMENT,
+  `id_empresa` int(11) NOT NULL,
+  `ciudad` varchar(100) NOT NULL,
+  `direccion` varchar(150) DEFAULT NULL,
+  `telefono` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id_oficina`),
+  KEY `fk_oficina_empresa` (`id_empresa`),
+  CONSTRAINT `fk_oficina_empresa` FOREIGN KEY (`id_empresa`) REFERENCES `empresa` (`id_empresa`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+INSERT INTO `oficina` VALUES (1,1,'Uncia','Terminal de buses, oficina 1','71234567'),(2,1,'Cochabamba','Terminal de buses, oficina 12','72345678'),(3,1,'Llallagua','Av. Universitaria, oficina 3','73456789'),(4,1,'Sucre','Terminal de buses, oficina 6','74567890'),(5,1,'Oruro','Terminal de buses, oficina 8','75678901');
 DROP TABLE IF EXISTS `pasajero`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;

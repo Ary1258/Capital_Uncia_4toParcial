@@ -30,7 +30,9 @@
         <div>
             <label for="propietario" class="mb-1 block text-sm font-medium text-slate-700">Propietario</label>
             <input id="propietario" name="propietario" type="text" value="{{ old('propietario', $bus?->propietario) }}" required
+                   placeholder="Ej. Juan Pérez Mamani"
                    class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+            <p class="mt-1 text-xs text-slate-500">Nombre completo de la persona propietaria del bus.</p>
         </div>
 
         <div>

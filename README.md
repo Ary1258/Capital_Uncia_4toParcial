@@ -2,7 +2,7 @@
 
 Sistema web de venta de pasajes de buses: administra empresas, flota, asientos, viajes, pasajeros, boletos y el detalle de cada venta. Incluye panel web (Blade + Tailwind), una isla **Vue 3** para consultar la API, autenticación por sesión, API REST versionada con tokens, pruebas automatizadas y despliegue con Docker + Nginx en Render usando MySQL de Aiven.
 
-> Proyecto académico. La lógica de negocio se mantuvo sobre el modelo original de 7 tablas y se amplió con autenticación, API v1, interfaz responsive, JavaScript modular, Vue 3 y contenedores.
+> Proyecto académico. La lógica de negocio se mantuvo sobre el modelo original de 7 tablas y se amplió con oficinas independientes, autenticación, API v1, interfaz responsive, JavaScript modular, Vue 3 y contenedores.
 
 ---
 
@@ -102,18 +102,19 @@ Capas principales:
 - **Rutas:** `routes/web.php` (panel), `routes/api.php` (API v1), `bootstrap/app.php` (registro y middleware).
 - **Controladores web:** un controlador por módulo; validación con `$request->validate()` y reglas de negocio.
 - **Controladores API:** `Api\ResourceController` base + un controlador por recurso (modelo, clave primaria, reglas, relaciones y columnas de búsqueda).
-- **Modelos:** 7 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.).
+- **Modelos:** 8 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.).
 - **Vistas:** layout compartido (`resources/views/layouts/app.blade.php`), dashboard, CRUDs, login y consulta API.
 
 ---
 
 ## Modelo de datos
 
-7 tablas normalizadas con claves foráneas, `ON UPDATE CASCADE` y restricciones `UNIQUE`:
+8 tablas normalizadas con claves foráneas, `ON UPDATE CASCADE` y restricciones `UNIQUE`:
 
 ```mermaid
 erDiagram
-    EMPRESA ||--o{ BUS : tiene
+    EMPRESA ||--o{ OFICINA : tiene
+    EMPRESA ||--o{ BUS : administra
     BUS ||--o{ ASIENTO : equipa
     BUS ||--o{ VIAJE : opera
     VIAJE ||--o{ BOLETO : emite
@@ -125,7 +126,13 @@ erDiagram
     EMPRESA {
         int id_empresa PK
         string nombre_empresa
-        string oficina
+        string telefono
+    }
+    OFICINA {
+        int id_oficina PK
+        int id_empresa FK
+        string ciudad
+        string direccion
         string telefono
     }
     BUS {
@@ -219,7 +226,7 @@ npm run build
 
 > En esta máquina (PowerShell) usa `npm.cmd` si `npm.ps1` está bloqueado por la política de scripts.
 
-Datos demo: 1 empresa (Capital Uncia con oficinas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles.
+Datos demo: 1 empresa (Capital Uncia con 5 oficinas separadas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses con propietarios personas, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles.
 
 ---
 
@@ -353,7 +360,7 @@ Postman: `GET /api/v1/pasajeros?q=Ana&per_page=10`.
 php artisan test
 ```
 
-Cobertura actual: **22 pruebas / 115 aserciones**.
+Cobertura actual: **23 pruebas / 126 aserciones**.
 
 - CRUD web de los 7 módulos y reglas de negocio.
 - Login, logout, invitados redirigidos y credenciales inválidas.
@@ -410,9 +417,9 @@ app/
   Http/Controllers/            CRUD web + Auth/LoginController
   Http/Controllers/Api/        API v1 (ResourceController base)
   Http/Middleware/             SecurityHeaders, AuthenticateApi
-  Models/                      7 modelos de dominio + User + ApiToken
+  Models/                      8 modelos de dominio + User + ApiToken
 database/
-  migrations/                  users (+ username)/cache/jobs + 7 tablas + api_tokens
+  migrations/                  users (+ username)/cache/jobs + 8 tablas + api_tokens
   seeders/                     AdminUserSeeder, DemoDataSeeder
   schema/capital_uncia.sql     DDL + datos demo para Aiven
 docker/                        nginx, php.ini, entrypoint

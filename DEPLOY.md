@@ -13,15 +13,15 @@ Docker multi-etapa y despliegue gratuito en Render.
 | Laravel | 12.75.0 (`composer.json` exige `php ^8.2`) |
 | Node / npm | 24.22.1 / npm 11.x (el build corre en Docker con `node:22-alpine`) |
 | Base de datos | MySQL/MariaDB 10.4.32 local, BD `capital_uncia` |
-| Tablas | `empresa`, `bus`, `asiento`, `viaje`, `pasajero`, `boleto`, `detalle_boleto` |
-| Datos | Las 7 tablas estaban vacías (0 filas) |
-| Modelos | 7 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.) |
+| Tablas | `empresa`, `oficina`, `bus`, `asiento`, `viaje`, `pasajero`, `boleto`, `detalle_boleto` |
+| Datos | Las 8 tablas estaban vacías (0 filas) |
+| Modelos | 8 modelos Eloquent con claves primarias personalizadas (`ci_pasajero`, `placa`, etc.) |
 | Controladores web | CRUD completo de `pasajeros`, `empresas`, `buses`, `asientos`, `viajes`, `boletos` y `detalle-boletos` + dashboard |
 | Rutas web | `/` dashboard; `Route::resource(...)` para los 7 módulos |
 | Vistas | Layout compartido con Tailwind/Vite, dashboard y vistas index/create/edit (más `boletos.show`) |
 | Autenticación / roles | Implementada: sesión web (`LoginController`) + tokens Bearer SHA-256 para la API. Un solo rol administrador |
 | `.sql` | No existía. Se generó `database/schema/capital_uncia.sql` desde MySQL local |
-| Migraciones del dominio | No existían. Se crearon 7 migraciones idempotentes (ver nota) |
+| Migraciones del dominio | No existían. Se crearon 8 migraciones idempotentes (ver nota) |
 | Git | El directorio no era un repositorio Git |
 | Docker | Docker no está instalado en esta máquina; el build se validará en Render |
 
@@ -31,7 +31,7 @@ Docker multi-etapa y despliegue gratuito en Render.
 
 ### Migraciones idempotentes
 
-Las migraciones nuevas (`database/migrations/2026_01_01_*.php`: 7 tablas de
+Las migraciones nuevas (`database/migrations/2026_01_01_*.php`: 8 tablas de
 dominio, `api_tokens` y la columna `username`) son idempotentes: las tablas
 comprueban `Schema::hasTable(...)` y la columna comprueba `Schema::hasColumn(...)`.
 Por eso:
@@ -45,10 +45,10 @@ demo y el token de la API solo si no existen.
 
 ### Dump y datos de demostración
 
-`database/schema/capital_uncia.sql` contiene el DDL exacto de las 7 tablas con sus
+`database/schema/capital_uncia.sql` contiene el DDL exacto de las 8 tablas con sus
 claves foráneas, `SET FOREIGN_KEY_CHECKS=0` y los datos de demostración (1 empresa
-Capital Uncia, 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos y 7 detalles),
-listo para importar en MySQL 8.
+Capital Uncia con 5 oficinas, 3 buses con propietarios personas, 110 asientos,
+6 viajes, 8 pasajeros, 5 boletos y 7 detalles), listo para importar en MySQL 8.
 
 Los mismos datos se pueden regenerar en local con:
 
@@ -229,7 +229,7 @@ php database/import_aiven.php `
   --ca=docker/certs/aiven-ca.pem
 ```
 
-El script imprime `SHOW TABLES` y el conteo de filas por tabla. Debes ver las 7 tablas.
+El script imprime `SHOW TABLES` y el conteo de filas por tabla. Debes ver las 8 tablas.
 
 Verificación manual:
 

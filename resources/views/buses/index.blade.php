@@ -34,7 +34,9 @@
                         <td class="px-4 py-3">{{ $bus->capacidad }} asientos</td>
                         <td class="px-4 py-3">
                             {{ $bus->empresa?->nombre_empresa ?? '—' }}
-                            <span class="block text-xs text-slate-500">{{ $bus->empresa?->oficina }}</span>
+                            <span class="block text-xs text-slate-500">
+                                {{ $bus->empresa?->oficinas->pluck('ciudad')->join(' · ') ?: 'Sin oficinas registradas' }}
+                            </span>
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-3">

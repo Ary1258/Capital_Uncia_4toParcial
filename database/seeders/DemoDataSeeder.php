@@ -22,15 +22,29 @@ class DemoDataSeeder extends Seeder
         $empresa = Empresa::query()->updateOrCreate(
             ['nombre_empresa' => 'Capital Uncia'],
             [
-                'oficina' => 'Uncia, Cochabamba, Llallagua, Sucre y Oruro',
                 'telefono' => '71234567',
             ]
         );
 
+        $oficinas = [
+            ['ciudad' => 'Uncia', 'direccion' => 'Terminal de buses, oficina 1', 'telefono' => '71234567'],
+            ['ciudad' => 'Cochabamba', 'direccion' => 'Terminal de buses, oficina 12', 'telefono' => '72345678'],
+            ['ciudad' => 'Llallagua', 'direccion' => 'Av. Universitaria, oficina 3', 'telefono' => '73456789'],
+            ['ciudad' => 'Sucre', 'direccion' => 'Terminal de buses, oficina 6', 'telefono' => '74567890'],
+            ['ciudad' => 'Oruro', 'direccion' => 'Terminal de buses, oficina 8', 'telefono' => '75678901'],
+        ];
+
+        foreach ($oficinas as $oficina) {
+            $empresa->oficinas()->updateOrCreate(
+                ['ciudad' => $oficina['ciudad']],
+                $oficina
+            );
+        }
+
         $buses = [
-            ['placa' => 'ABC-123', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Ejecutivo', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
-            ['placa' => 'POT-456', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Semi Cama', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
-            ['placa' => 'SUR-789', 'propietario' => 'Capital Uncia S.R.L.', 'tipo_bus' => 'Doble Piso', 'capacidad' => 30, 'id_empresa' => $empresa->getKey()],
+            ['placa' => 'ABC-123', 'propietario' => 'Juan Carlos Mamani', 'tipo_bus' => 'Ejecutivo', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
+            ['placa' => 'POT-456', 'propietario' => 'María Elena Quispe', 'tipo_bus' => 'Semi Cama', 'capacidad' => 40, 'id_empresa' => $empresa->getKey()],
+            ['placa' => 'SUR-789', 'propietario' => 'Pedro Flores Condori', 'tipo_bus' => 'Doble Piso', 'capacidad' => 30, 'id_empresa' => $empresa->getKey()],
         ];
 
         foreach ($buses as $bus) {

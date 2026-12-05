@@ -116,7 +116,7 @@ return [
     |
     */
 
-    'demo_api_token' => env('API_DEMO_TOKEN', 'cu_demo_9f3a7c1e5b2d4a6f8c0e1d3b5a7c9e2f'),
+    'demo_api_token' => env('API_DEMO_TOKEN'),
 
     /*
     |--------------------------------------------------------------------------

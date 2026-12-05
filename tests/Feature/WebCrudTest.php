@@ -30,14 +30,17 @@ class WebCrudTest extends TestCase
 
         $this->post('/empresas', [
             'nombre_empresa' => 'Trans Andino',
-            'oficina' => 'Potosi',
             'telefono' => '70000000',
+            'oficinas' => [
+                ['ciudad' => 'Potosí', 'direccion' => 'Terminal de buses', 'telefono' => '70000000'],
+            ],
         ])->assertRedirect(route('empresas.index'));
-        $empresa = Empresa::firstOrFail();
+        $empresa = Empresa::with('oficinas')->firstOrFail();
+        $this->assertSame(['Potosí'], $empresa->oficinas->pluck('ciudad')->all());
 
         $this->post('/buses', [
             'placa' => 'ABC-123',
-            'propietario' => 'Trans Andino',
+            'propietario' => 'Juan Pérez Mamani',
             'tipo_bus' => 'Ejecutivo',
             'capacidad' => 40,
             'id_empresa' => $empresa->id_empresa,
@@ -124,15 +127,50 @@ class WebCrudTest extends TestCase
         $this->assertDatabaseMissing('detalle_boleto', ['id_detalle' => $detalle->id_detalle]);
     }
 
+    public function test_company_offices_are_created_and_updated_separately(): void
+    {
+        $this->post('/empresas', [
+            'nombre_empresa' => 'Capital Uncia',
+            'telefono' => '71234567',
+            'oficinas' => [
+                ['ciudad' => 'Uncia', 'direccion' => 'Terminal de buses', 'telefono' => '71234567'],
+                ['ciudad' => 'Sucre', 'direccion' => 'Av. Hernando Siles', 'telefono' => null],
+            ],
+        ])->assertRedirect(route('empresas.index'));
+
+        $empresa = Empresa::with('oficinas')->firstOrFail();
+
+        $this->assertSame(['Uncia', 'Sucre'], $empresa->oficinas->pluck('ciudad')->all());
+        $this->assertDatabaseCount('oficina', 2);
+
+        $this->put(route('empresas.update', $empresa), [
+            'nombre_empresa' => 'Capital Uncia',
+            'telefono' => '71234567',
+            'oficinas' => [
+                ['ciudad' => 'Oruro', 'direccion' => 'Terminal de buses', 'telefono' => '72345678'],
+            ],
+        ])->assertRedirect(route('empresas.index'));
+
+        $this->assertDatabaseCount('oficina', 1);
+        $this->assertDatabaseHas('oficina', [
+            'id_empresa' => $empresa->id_empresa,
+            'ciudad' => 'Oruro',
+        ]);
+
+        $this->post('/empresas', [
+            'nombre_empresa' => 'Sin oficinas',
+        ])->assertSessionHasErrors('oficinas');
+    }
+
     public function test_a_bus_with_trips_cannot_be_deleted(): void
     {
         $empresa = Empresa::create([
             'nombre_empresa' => 'Trans Andino',
-            'oficina' => 'Potosi',
         ]);
+        $empresa->oficinas()->create(['ciudad' => 'Potosí']);
         $bus = Bus::create([
             'placa' => 'ABC-123',
-            'propietario' => 'Trans Andino',
+            'propietario' => 'Juan Pérez Mamani',
             'tipo_bus' => 'Ejecutivo',
             'capacidad' => 40,
             'id_empresa' => $empresa->id_empresa,
@@ -155,10 +193,11 @@ class WebCrudTest extends TestCase
 
     public function test_an_occupied_seat_cannot_be_assigned_twice_in_the_same_trip(): void
     {
-        $empresa = Empresa::create(['nombre_empresa' => 'Trans Andino', 'oficina' => 'Potosi']);
+        $empresa = Empresa::create(['nombre_empresa' => 'Trans Andino']);
+        $empresa->oficinas()->create(['ciudad' => 'Potosí']);
         $bus = Bus::create([
             'placa' => 'ABC-123',
-            'propietario' => 'Trans Andino',
+            'propietario' => 'Juan Pérez Mamani',
             'tipo_bus' => 'Ejecutivo',
             'capacidad' => 40,
             'id_empresa' => $empresa->id_empresa,

@@ -77,6 +77,16 @@ abstract class ResourceController extends Controller
 
             $query->where(function ($builder) use ($term): void {
                 foreach ($this->searchable as $column) {
+                    if (str_contains($column, '.')) {
+                        [$relation, $relatedColumn] = explode('.', $column, 2);
+
+                        $builder->orWhereHas($relation, function ($related) use ($relatedColumn, $term): void {
+                            $related->where($relatedColumn, 'like', $term);
+                        });
+
+                        continue;
+                    }
+
                     $builder->orWhere($column, 'like', $term);
                 }
             });

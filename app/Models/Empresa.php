@@ -12,12 +12,16 @@ class Empresa extends Model
 
     protected $fillable = [
         'nombre_empresa',
-        'oficina',
         'telefono'
     ];
 
     public function buses()
     {
         return $this->hasMany(Bus::class, 'id_empresa', 'id_empresa');
+    }
+
+    public function oficinas()
+    {
+        return $this->hasMany(Oficina::class, 'id_empresa', 'id_empresa');
     }
 }

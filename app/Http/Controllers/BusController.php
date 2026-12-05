@@ -12,7 +12,7 @@ class BusController extends Controller
 {
     public function index()
     {
-        $buses = Bus::with('empresa')
+        $buses = Bus::with('empresa.oficinas')
             ->orderBy('placa')
             ->paginate(10);
 

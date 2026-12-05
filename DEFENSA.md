@@ -21,16 +21,16 @@ Resumen técnico y recorrido de demostración para presentar el proyecto.
 |---|---|---|
 | CRUD web de los 7 módulos | ✅ Terminado | Dashboard + rutas web protegidas |
 | API REST versionada | ✅ Terminado | Rutas `/api/v1` con token o sesión |
-| Base de datos relacional | ✅ Terminada | 7 tablas con claves foráneas y restricciones |
-| Datos de demostración | ✅ Cargados | 1 empresa (Capital Uncia, oficinas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos, 7 detalles |
+| Base de datos relacional | ✅ Terminada | 8 tablas con claves foráneas y restricciones |
+| Datos de demostración | ✅ Cargados | 1 empresa (Capital Uncia con 5 oficinas separadas en Uncia, Cochabamba, Llallagua, Sucre y Oruro), 3 buses con propietarios personas, 110 asientos, 6 viajes, 8 pasajeros, 5 boletos, 7 detalles |
 | Validaciones y reglas de negocio | ✅ Implementadas | Ver sección 5 |
 | Seguridad básica | ✅ Implementada | Cabeceras, CSRF, HTTPS en producción, cookies seguras |
 | Login y sesión | ✅ Implementado | `LoginController`, usuario demo, rutas `guest`/`auth` |
 | Autenticación de la API | ✅ Implementada | Bearer token SHA-256 o sesión web |
-| JavaScript modular + fetch | ✅ Implementado | Módulos ES, validación y confirmaciones |
+| JavaScript modular + fetch | ✅ Implementado | Módulos ES, validación, repetidor de oficinas y confirmaciones |
 | Framework frontend | ✅ Vue 3 + Vue Router | Isla en `/consulta#/` con componentes, rutas y estado reactivo |
 | Colección Postman | ✅ Incluida | `docs/postman/` (colección + 2 environments) |
-| Pruebas automatizadas | ✅ 22 pruebas / 115 aserciones | `php artisan test` |
+| Pruebas automatizadas | ✅ 23 pruebas / 126 aserciones | `php artisan test` |
 | Diseño responsive | ✅ Terminado | Flex/Grid, 360/768/1280 px sin desbordamiento, Lighthouse 100 |
 | Docker + Nginx | ✅ Configurado | `Dockerfile`, `docker/`, `compose.yaml` |
 | Despliegue en Render + Aiven | ⏳ Preparado, no ejecutado | `render.yaml`, `DEPLOY.md` |
@@ -139,10 +139,11 @@ Verificado en navegador: login, búsqueda de “Ana” (1 resultado), cambio de 
 
 ## 4. Modelo de datos
 
-7 tablas relacionadas:
+8 tablas relacionadas:
 
 ```
 empresa (id_empresa)
+   ├── oficina (id_oficina)  [ciudad, dirección y teléfono por oficina]
    └── bus (placa)
          ├── asiento (id_asiento)  [único por bus: placa + nro_asiento]
          └── viaje (id_viaje)
@@ -267,7 +268,7 @@ variable para encadenar GET → PUT → DELETE.
 php artisan test
 ```
 
-Resultado actual: **22 pruebas, 115 aserciones, todas pasan.**
+Resultado actual: **23 pruebas, 126 aserciones, todas pasan.**
 
 Cubren:
 
